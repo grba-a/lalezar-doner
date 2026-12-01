@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Manrope } from "next/font/google";
 import { CartProvider } from "@/components/Cart";
-import { Header, MobileBar } from "@/components/Chrome";
-import { Footer } from "@/components/Parts";
 import "./globals.css";
 
 // latin-ext so Döner, č, ć, š render in the brand faces
@@ -25,17 +23,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${manrope.variable} ${anton.variable}`}>
       <body>
-        <CartProvider>
-          <div className="s">
-            <a className="skip" href="#main">
-              Skip to content
-            </a>
-            <Header />
-            <main id="main">{children}</main>
-            <Footer />
-            <MobileBar />
-          </div>
-        </CartProvider>
+        {/* header and footer live in each route group: (main) is the live design, /new the Instagram-brand concept */}
+        <CartProvider>{children}</CartProvider>
       </body>
     </html>
   );

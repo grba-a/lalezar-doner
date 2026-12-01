@@ -1,7 +1,8 @@
 // Real facts only. Prices: Glovo delivery menu as seen on 2026-12-01.
 // Items with price null wait for the client's full menu; their names are descriptive placeholders.
 
-export type Item = { id: string; name: string; desc?: string; price: number | null; img?: string; drink?: boolean };
+// base = the price on 10.09.2026 (bazna cijena), shown next to prices from the client's own menu
+export type Item = { id: string; name: string; desc?: string; price: number | null; img?: string; drink?: boolean; base?: number };
 export type Category = { id: string; name: string; items: Item[] };
 
 export const DRINKS = [
@@ -101,7 +102,53 @@ export const MENU: Category[] = [
   },
 ];
 
-export const ITEMS: Record<string, Item> = Object.fromEntries(MENU.flatMap((c) => c.items.map((i) => [i.id, i])));
+// The client's own menu, copied exactly from their Instagram „NOVI MENI“ slides (posted 2026-11-23, grey prices dated 10.09.2026).
+// Used by the /new concept only; the live /menu still shows the Glovo prices above.
+const WRAP_DESC = "red cabbage pickles, cucumber pickles, tomato, green salad, red onion, spicy mayo and garlic mayo sauce";
+const BOWL_DESC = "Steamed rice, red cabbage, tomato, cucumber pickles, red bell pepper, ";
+export const IG_MENU: Category[] = [
+  {
+    id: "ig-doner",
+    name: "Doner kebab",
+    items: [
+      { id: "ig-bdw", name: "Beef doner wrap (180 g)", desc: "Beef kebab, " + WRAP_DESC, price: 14.5, base: 14.99, img: "wrap-beef" },
+      { id: "ig-cdw", name: "Chicken doner wrap (180 g)", desc: "Chicken kebab, " + WRAP_DESC, price: 11.5, base: 11.99, img: "wrap-chicken" },
+      { id: "ig-bds", name: "Beef doner sandwich (180 g)", desc: "Beef kebab, " + WRAP_DESC, price: 14.5, base: 14.99 },
+      { id: "ig-cds", name: "Chicken doner sandwich (180 g)", desc: "Chicken kebab, " + WRAP_DESC, price: 11.5, base: 11.99 },
+    ],
+  },
+  {
+    id: "ig-plates",
+    name: "Doner plates",
+    items: [
+      { id: "ig-bdp", name: "Beef doner plate", desc: "Mix salad, lavash bread, french fries, beef panko, beef doner meat 180 g", price: 21, base: 22.99 },
+      { id: "ig-cdp", name: "Chicken doner plate", desc: "Mix salad, lavash bread, french fries, chicken panko, chicken doner meat 180 g", price: 18, base: 17.99 },
+    ],
+  },
+  {
+    id: "ig-bowls",
+    name: "Rice bowls",
+    items: [
+      { id: "ig-cb", name: "Chicken bowl", desc: BOWL_DESC + "chicken katsu, teriyaki sauce", price: 15, base: 14.5, img: "bowl-chicken" },
+      { id: "ig-bb", name: "Beef bowl", desc: BOWL_DESC + "grilled Angus beef, teriyaki sauce", price: 21, base: 21, img: "bowl-beef" },
+      { id: "ig-sb", name: "Shrimp bowl", desc: BOWL_DESC + "shrimp, teriyaki sauce", price: 18, base: 18, img: "shrimp-bowl" },
+      { id: "ig-slb", name: "Salmon bowl", desc: BOWL_DESC + "fresh grilled salmon, teriyaki sauce", price: 17.5, base: 17.5 },
+    ],
+  },
+  {
+    id: "ig-bucket",
+    name: "Lalezar chicken bucket",
+    items: [
+      { id: "ig-bk3", name: "Chicken bucket 3 pcs", price: 26, base: 26, img: "bucket" },
+      { id: "ig-bk5", name: "Chicken bucket 5 pcs", price: 43, base: 43, img: "bucket" },
+      { id: "ig-bk8", name: "Chicken bucket 8 pcs", price: 69, base: 69, img: "bucket" },
+      { id: "ig-bk10", name: "Chicken bucket 10 pcs", price: 86, base: 86, img: "bucket" },
+    ],
+  },
+];
+export const BASE_DATE = "10.09.2026.";
+
+export const ITEMS: Record<string, Item> = Object.fromEntries([...MENU, ...IG_MENU].flatMap((c) => c.items.map((i) => [i.id, i])));
 export const SIGNATURE = ["dc1", "dc2", "bb", "cb"].map((id) => ITEMS[id]);
 
 export const eur = (n: number) => n.toFixed(2).replace(".", ",") + " €";

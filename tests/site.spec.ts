@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const pages = ["/", "/menu", "/contact"];
+const pages = ["/", "/menu", "/contact", "/new"];
 
 test("old /izlog links land on the same page at the root; /razanj is gone", async ({ page }) => {
   await page.goto("/izlog/menu");
@@ -88,4 +88,19 @@ test(`unpriced items cannot be ordered`, async ({ page }) => {
   await expect(sheet.getByRole("button", { name: /Add to order/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
+});
+
+test("/new: order from the Instagram menu board, cart in the header", async ({ page }) => {
+  await page.goto("/new");
+  await expect(page.locator(".nh .pill")).toHaveText("LALEZAR");
+  await expect(page.getByRole("button", { name: /Beef doner wrap \(180 g\)/ })).toContainText("Price on 10.09.2026.: 14,99 €");
+  await page.getByRole("button", { name: /Beef doner wrap \(180 g\)/ }).click();
+  const sheet = page.getByRole("dialog", { name: "Beef doner wrap (180 g)" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: /Add to order · 14,50 €/ }).click();
+  await expect(sheet).toBeHidden();
+  await page.getByRole("button", { name: /3 pcs/ }).click();
+  await page.getByRole("dialog", { name: "Chicken bucket 3 pcs" }).getByRole("button", { name: /Add to order · 26,00 €/ }).click();
+  await page.locator(".nh .ord").click();
+  await expect(page.getByRole("dialog", { name: "Your order" })).toContainText("40,50 €");
 });
