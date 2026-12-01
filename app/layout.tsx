@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Cinzel, Manrope } from "next/font/google";
+import { Anton, Manrope } from "next/font/google";
 import { CartProvider } from "@/components/Cart";
 import { Header, MobileBar } from "@/components/Chrome";
 import { Footer } from "@/components/Parts";
 import "./globals.css";
 
 // latin-ext so Döner, č, ć, š render in the brand faces
-const cinzel = Cinzel({ subsets: ["latin", "latin-ext"], weight: ["600", "700"], variable: "--f-display", display: "swap" });
 const manrope = Manrope({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "700", "800"], variable: "--f-text", display: "swap" });
 const anton = Anton({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--f-neon", display: "swap", preload: false });
 
@@ -24,7 +23,7 @@ export const viewport: Viewport = { themeColor: "#f7f0e3", viewportFit: "cover" 
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${manrope.variable} ${anton.variable}`}>
+    <html lang="en" className={`${manrope.variable} ${anton.variable}`}>
       <body>
         <CartProvider>
           <div className="s">

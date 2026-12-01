@@ -29,7 +29,7 @@ img { display: block; max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-h1, h2, h3 { font-family: var(--f-display), Georgia, serif; font-weight: 700; letter-spacing: -0.01em; line-height: 1.08; margin: 0; color: var(--b); text-wrap: balance; }
+h1, h2, h3 { font-family: var(--f-text), system-ui, sans-serif; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin: 0; color: var(--b); text-wrap: balance; }
 h2 { font-size: 30px; }
 p { margin: 0.5em 0; text-wrap: pretty; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -144,7 +144,7 @@ p { margin: 0.5em 0; text-wrap: pretty; }
 
 /* find us + map */
 .find { display: grid; gap: 22px; }
-.find .addr { font: 700 22px/1.25 var(--f-display), serif; color: var(--ink); margin: 10px 0 6px; }
+.find .addr { font: 800 22px/1.25 var(--f-text), sans-serif; letter-spacing: -0.02em; color: var(--ink); margin: 10px 0 6px; }
 .tel { font: 800 22px var(--f-text); color: var(--b); text-decoration: none; }
 .opennow { display: inline-flex; gap: 8px; align-items: center; font-weight: 800; font-size: 14px; margin: 6px 0; }
 .opennow::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #2e9b4f; }
@@ -199,7 +199,7 @@ p { margin: 0.5em 0; text-wrap: pretty; }
 .ct { display: grid; gap: 14px; padding-bottom: 20px; }
 .ct > div { background: var(--card); border-radius: 20px; padding: 20px; box-shadow: 0 1px 0 var(--line); }
 .ct h2 { font-size: 22px; margin-bottom: 8px; }
-.ct .big2 { font: 700 20px/1.3 var(--f-display), serif; margin: 0 0 8px; }
+.ct .big2 { font: 800 20px/1.3 var(--f-text), sans-serif; letter-spacing: -0.02em; margin: 0 0 8px; }
 .ct a:not(.btn):not(.tel) { color: var(--b); }
 .ct .map { min-height: 300px; }
 .ctmap { padding-bottom: 56px; }
