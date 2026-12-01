@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { DRINKS, ITEMS, deliversTo, eur } from "@/lib/data";
+import { DRINKS, ITEMS, cut, deliversTo, eur } from "@/lib/data";
 
 type Line = { id: string; q: number; drink: string };
 type Drawer = null | "cart" | "checkout" | "done";
@@ -179,7 +179,7 @@ function ItemSheet({ id, onClose, onAdd }: { id: string; onClose: () => void; on
     <Overlay label={i.name} onClose={onClose}>
       {i.img && (
         <div className="sh-img">
-          <Image src={`/photos/${i.img}.jpg`} alt={i.name} fill sizes="(min-width: 900px) 520px, 100vw" />
+          <Image src={cut(i.img)} alt={i.name} fill sizes="(min-width: 900px) 520px, 100vw" />
         </div>
       )}
       <div className="bd">
@@ -189,27 +189,32 @@ function ItemSheet({ id, onClose, onAdd }: { id: string; onClose: () => void; on
           <>
             <div className="p">{eur(i.price)}</div>
             {i.drink && (
-              <label>
-                Your drink (0.33 l)
-                <select value={drink} onChange={(e) => setDrink(e.target.value)}>
+              <fieldset>
+                <legend>Your drink (0.33 l)</legend>
+                <div className="picks">
                   {DRINKS.map((d) => (
-                    <option key={d}>{d}</option>
+                    <label key={d}>
+                      <input type="radio" name="drink" value={d} checked={drink === d} onChange={() => setDrink(d)} />
+                      <span>{d}</span>
+                    </label>
                   ))}
-                </select>
-              </label>
+                </div>
+              </fieldset>
             )}
-            <div className="qty">
-              <button onClick={() => setQ(Math.max(1, q - 1))} aria-label="One less">
-                −
-              </button>
-              <b aria-live="polite">{q}</b>
-              <button onClick={() => setQ(Math.min(MAX_Q, q + 1))} aria-label="One more">
-                +
+            <div className="buy">
+              <div className="qty">
+                <button onClick={() => setQ(Math.max(1, q - 1))} aria-label="One less">
+                  −
+                </button>
+                <b aria-live="polite">{q}</b>
+                <button onClick={() => setQ(Math.min(MAX_Q, q + 1))} aria-label="One more">
+                  +
+                </button>
+              </div>
+              <button className="btn gold full" onClick={() => onAdd(i.id, q, i.drink ? drink : "")}>
+                Add to order · {eur(i.price * q)}
               </button>
             </div>
-            <button className="btn gold full" onClick={() => onAdd(i.id, q, i.drink ? drink : "")}>
-              Add to order · {eur(i.price * q)}
-            </button>
           </>
         ) : (
           <p className="demo">The price comes with our full menu. Ask us in store or call {"091 613 3468"}.</p>
@@ -244,7 +249,13 @@ function CartDrawer({
               const i = ITEMS[l.id];
               return (
                 <div className="line" key={l.id + l.drink}>
-                  {i.img ? <Image src={`/photos/${i.img}.jpg`} alt="" width={56} height={56} /> : <span />}
+                  {i.img ? (
+                    <span className="li">
+                      <Image src={cut(i.img)} alt="" fill sizes="56px" />
+                    </span>
+                  ) : (
+                    <span />
+                  )}
                   <div>
                     <b>{i.name}</b>
                     {l.drink && <small>with {l.drink}</small>}
@@ -289,7 +300,6 @@ function CartDrawer({
 
 function Checkout({ total, onClose, onDone }: { total: number; onClose: () => void; onDone: () => void }) {
   const [mode, setMode] = useState<"delivery" | "pickup">("delivery");
-  const [pay, setPay] = useState<"cash" | "card">("cash");
   const [err, setErr] = useState("");
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -335,17 +345,10 @@ function Checkout({ total, onClose, onDone }: { total: number; onClose: () => vo
           Note for the kitchen
           <textarea name="note" rows={2} />
         </label>
-        <div>
-          <b className="lbl">Pay at the door</b>
-          <div className="tog" role="group" aria-label="Payment">
-            <button type="button" aria-pressed={pay === "cash"} onClick={() => setPay("cash")}>
-              Cash
-            </button>
-            <button type="button" aria-pressed={pay === "card"} onClick={() => setPay("card")}>
-              Card
-            </button>
-          </div>
-        </div>
+        <p className="payline">
+          <span>Payment</span>
+          <span>{mode === "delivery" ? "Cash on delivery" : "Pay when you pick up"}</span>
+        </p>
         <div className="tot">
           <span>Total</span>
           <span>{eur(total)}</span>
@@ -366,7 +369,7 @@ function Done({ onClose }: { onClose: () => void }) {
   return (
     <Overlay label="Order placed" onClose={onClose}>
       <div className="done">
-        <img src="/brand/lalezar-emblem-gold.svg" alt="" width={90} height={90} />
+        <img src="/brand/lalezar-emblem-bordo.svg" alt="" width={90} height={90} />
         <h3>Thank you</h3>
         <p className="d">In the real site, your order would now reach our kitchen.</p>
         <p className="demo">Concept site. Nothing was sent.</p>

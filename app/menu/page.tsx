@@ -1,34 +1,26 @@
 import type { Metadata } from "next";
-import { Tile } from "@/components/Parts";
+import { MenuChips } from "@/components/Chrome";
+import { Card, PageHero } from "@/components/Parts";
 import { MENU } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Menu", description: "Döner combos, bowls, crispy chicken, burgers, pizza and drinks at Lalezar Doner, Pile, Dubrovnik." };
 
 export default function Menu() {
   return (
-    <div className="menu-bg">
-      <div className="mh in">
-        <h1>Menu</h1>
-        <p className="lede">Tap a dish to add it to your order.</p>
-      </div>
-      <nav className="chips" aria-label="Menu categories">
-        {MENU.map((c) => (
-          <a key={c.id} href={`#c-${c.id}`}>
-            {c.name}
-          </a>
-        ))}
-      </nav>
+    <>
+      <PageHero title="Menu" lede="Tap a dish to add it to your order." img="bowl-beef" />
+      <MenuChips cats={MENU.map(({ id, name }) => ({ id, name }))} />
       {MENU.map((c) => (
         <section key={c.id} id={`c-${c.id}`} className="mcat in" aria-labelledby={`h-${c.id}`}>
           <h2 id={`h-${c.id}`}>{c.name}</h2>
-          <div className="tiles">
+          <div className="cards">
             {c.items.map((i) => (
-              <Tile key={i.id} item={i} />
+              <Card key={i.id} item={i} />
             ))}
           </div>
         </section>
       ))}
       <p className="note in">Prices are from our current delivery menu. Items marked “Price soon” come with the full menu.</p>
-    </div>
+    </>
   );
 }

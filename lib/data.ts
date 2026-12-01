@@ -17,6 +17,20 @@ export const DRINKS = [
   "Sparkling Water",
 ];
 
+// Drink photos: Unsplash / Pexels licence (free, no attribution), cut out locally. Bitter Lemon has none yet.
+// Juices and waters are generic glasses/bottles, not the brand.
+const DRINK_IMG: Record<string, string | undefined> = {
+  "Coca-Cola": "coca-cola",
+  "Coca-Cola Zero": "coca-cola-zero",
+  Fanta: "fanta",
+  Sprite: "sprite",
+  "Cappy Orange": "orange-juice",
+  "Cappy Apple": "apple-juice",
+  "Peach Iced Tea": "peach-tea",
+  "Natural Water": "water",
+  "Sparkling Water": "sparkling",
+};
+
 export const MENU: Category[] = [
   {
     id: "doner",
@@ -80,9 +94,9 @@ export const MENU: Category[] = [
     id: "drinks",
     name: "Drinks",
     items: [
-      { id: "ay", name: "Homemade ayran", price: 3.9 },
-      { id: "mo", name: "Monster", price: 5.5 },
-      ...DRINKS.map((d, i) => ({ id: "d" + i, name: d, desc: "0.33 l", price: 4.1 })),
+      { id: "ay", name: "Homemade ayran", price: 3.9, img: "ayran" },
+      { id: "mo", name: "Monster", price: 5.5, img: "monster" },
+      ...DRINKS.map((d, i) => ({ id: "d" + i, name: d, desc: "0.33 l", price: 4.1, img: DRINK_IMG[d] })),
     ],
   },
 ];
@@ -106,10 +120,13 @@ export const PHONE = "091 613 3468";
 export const PHONE_HREF = "tel:+385916133468";
 export const EMAIL = "lalezardubrovnik@gmail.com";
 export const MAPS = "https://www.google.com/maps/search/?api=1&query=Lalezar+Doner+Brsalje+10+Dubrovnik";
+// keyless embed; loaded only after the visitor clicks "Show map"
+export const MAPS_EMBED = "https://maps.google.com/maps?q=Lalezar%20Doner%2C%20Brsalje%2010%2C%2020000%20Dubrovnik&z=17&output=embed";
 
-// Short phrases quoted from public Google and Tripadvisor reviews (seen 2026-12-01).
-// Placeholder until the live Google reviews widget goes in at the WordPress stage.
-export const QUOTES = ["Best doner we had in Croatia!", "The spicy sauce was actually spicy.", "The outdoor terrace is to die for."];
+// every dish photo has a background-free cut-out in /public/cutouts
+export const cut = (img: string) => `/cutouts/${img}.webp`;
+// photos shot so tight that the cut-out has straight edges: shown inside a circle instead
+export const ROUND = new Set(["pizza", "bucket"]);
 
 // Delivery only within Dubrovnik 20000: the address needs a street with a number and the postcode 20000, and no other postcode.
 export const deliversTo = (addr: string) => {

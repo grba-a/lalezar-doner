@@ -17,10 +17,10 @@ export const metadata: Metadata = {
   // concept build for the client, not the live site
   robots: { index: false, follow: false },
   openGraph: { title: "Lalezar Doner", description: "Real döner by the Pile Gate, Dubrovnik.", images: ["/photos/platter.jpg"] },
-  icons: { icon: "/brand/lalezar-emblem-gold.svg" },
+  icons: { icon: "/brand/lalezar-emblem-bordo.svg" },
 };
 
-export const viewport: Viewport = { themeColor: "#0b0907", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#f7f0e3", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

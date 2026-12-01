@@ -12,7 +12,7 @@ test("old /izlog links land on the same page at the root; /razanj is gone", asyn
   expect(res?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("Page not found");
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe("rgb(11, 9, 7)");
+  expect(bg).toBe("rgb(247, 240, 227)");
 });
 
 test("a basket saved under the old /izlog key survives the move", async ({ page }) => {
@@ -54,7 +54,7 @@ test(`order flow from menu to confirmation`, async ({ page }) => {
   await page.getByRole("button", { name: /Beef döner combo/ }).first().click();
   const sheet = page.getByRole("dialog", { name: "Beef döner combo" });
   await expect(sheet).toBeVisible();
-  await sheet.getByLabel("Your drink (0.33 l)").selectOption("Fanta");
+  await sheet.getByRole("group", { name: "Your drink (0.33 l)" }).getByRole("radio", { name: "Fanta" }).check();
   await sheet.getByRole("button", { name: "One more" }).click();
   await sheet.getByRole("button", { name: /Add to order · 39,98 €/ }).click();
   await expect(sheet).toBeHidden();
@@ -65,6 +65,8 @@ test(`order flow from menu to confirmation`, async ({ page }) => {
   await expect(cart).toContainText("39,98 €");
   await cart.getByRole("button", { name: "Checkout" }).click();
   const co = page.getByRole("dialog", { name: "Checkout" });
+  await expect(co).toContainText("Cash on delivery");
+  await expect(co.getByRole("button", { name: "Card" })).toHaveCount(0);
   await co.getByLabel("Address").fill("Split 21000");
   await co.getByLabel("Name").fill("Ana");
   await co.getByLabel("Phone").fill("091 111 2222");
