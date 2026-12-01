@@ -1,11 +1,6 @@
 // Real facts only. Prices: Glovo delivery menu as seen on 2026-12-01.
 // Items with price null wait for the client's full menu; their names are descriptive placeholders.
 
-export type Variant = "razanj" | "izlog";
-export const VARIANTS: Variant[] = ["razanj", "izlog"];
-export const VARIANT_NAME: Record<Variant, string> = { razanj: "Ražanj", izlog: "Izlog" };
-export const isVariant = (v: string): v is Variant => (VARIANTS as string[]).includes(v);
-
 export type Item = { id: string; name: string; desc?: string; price: number | null; img?: string; drink?: boolean };
 export type Category = { id: string; name: string; items: Item[] };
 

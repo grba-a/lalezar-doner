@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { DRINKS, ITEMS, deliversTo, eur, type Variant } from "@/lib/data";
+import { DRINKS, ITEMS, deliversTo, eur } from "@/lib/data";
 
 type Line = { id: string; q: number; drink: string };
 type Drawer = null | "cart" | "checkout" | "done";
 
 type Ctx = {
-  variant: Variant;
   lines: Line[];
   count: number;
   total: number;
@@ -23,7 +22,8 @@ export const useCart = () => {
   return c;
 };
 
-const KEY = (v: Variant) => `lalezar-cart-${v}`;
+const KEY = "lalezar-cart";
+const LEGACY_KEY = "lalezar-cart-izlog";
 const MAX_Q = 99;
 
 const validLine = (l: unknown): l is Line => {
@@ -40,7 +40,7 @@ const validLine = (l: unknown): l is Line => {
   );
 };
 
-export function CartProvider({ variant, children }: { variant: Variant; children: React.ReactNode }) {
+export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lines, setLines] = useState<Line[]>([]);
   const [sheet, setSheet] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<Drawer>(null);
@@ -51,17 +51,20 @@ export function CartProvider({ variant, children }: { variant: Variant; children
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     try {
-      const raw = JSON.parse(localStorage.getItem(KEY(variant)) ?? "[]");
+      // carry over a basket saved while the site lived at /izlog
+      const raw = JSON.parse(localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY) ?? "[]");
       if (Array.isArray(raw)) setLines(raw.filter(validLine));
     } catch {}
     setLoaded(true);
-  }, [variant]);
+  }, []);
   useEffect(() => {
     if (!loaded) return;
     try {
-      localStorage.setItem(KEY(variant), JSON.stringify(lines));
+      localStorage.setItem(KEY, JSON.stringify(lines));
+      // only after the basket is safe under the new key
+      localStorage.removeItem(LEGACY_KEY);
     } catch {}
-  }, [lines, variant, loaded]);
+  }, [lines, loaded]);
 
   const count = lines.reduce((a, l) => a + l.q, 0);
   const total = lines.reduce((a, l) => a + l.q * (ITEMS[l.id].price ?? 0), 0);
@@ -92,8 +95,8 @@ export function CartProvider({ variant, children }: { variant: Variant; children
   };
 
   const value = useMemo<Ctx>(
-    () => ({ variant, lines, count, total, openItem: (id) => setSheet(id), openCart: () => setDrawer("cart") }),
-    [variant, lines, count, total],
+    () => ({ lines, count, total, openItem: (id) => setSheet(id), openCart: () => setDrawer("cart") }),
+    [lines, count, total],
   );
 
   return (
@@ -107,7 +110,6 @@ export function CartProvider({ variant, children }: { variant: Variant; children
           setLines={setLines}
           onClose={close}
           onCheckout={() => setDrawer("checkout")}
-          variant={variant}
         />
       )}
       {drawer === "checkout" && (
@@ -223,14 +225,12 @@ function CartDrawer({
   setLines,
   onClose,
   onCheckout,
-  variant,
 }: {
   lines: Line[];
   total: number;
   setLines: React.Dispatch<React.SetStateAction<Line[]>>;
   onClose: () => void;
   onCheckout: () => void;
-  variant: Variant;
 }) {
   const bump = (k: number, d: number) =>
     setLines((ls) => ls.flatMap((l, j) => (j !== k ? [l] : l.q + d < 1 ? [] : [{ ...l, q: Math.min(MAX_Q, l.q + d) }])));
@@ -277,7 +277,7 @@ function CartDrawer({
         ) : (
           <>
             <p className="d">Your order is empty.</p>
-            <a className="btn gold full" href={`/${variant}/menu`} onClick={onClose}>
+            <a className="btn gold full" href="/menu" onClick={onClose}>
               See the menu
             </a>
           </>

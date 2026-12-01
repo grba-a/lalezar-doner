@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { EMAIL, MAPS, PHONE, PHONE_HREF, QUOTES, eur, type Item, type Variant } from "@/lib/data";
+import { EMAIL, MAPS, PHONE, PHONE_HREF, QUOTES, eur, type Item } from "@/lib/data";
 import { ItemButton } from "./Cart";
 import { Hours } from "./Chrome";
 
@@ -31,14 +31,6 @@ export function Footer() {
   );
 }
 
-export function Rating() {
-  return (
-    <p className="rating">
-      <b>★ 4.6</b> · 350 Google reviews
-    </p>
-  );
-}
-
 export function Quotes() {
   return (
     <div className="quotes">
@@ -48,23 +40,6 @@ export function Quotes() {
         </blockquote>
       ))}
     </div>
-  );
-}
-
-export function Row({ item }: { item: Item }) {
-  return (
-    <ItemButton id={item.id} className="row">
-      {item.img ? (
-        <Image src={`/photos/${item.img}.jpg`} alt="" width={72} height={72} sizes="72px" />
-      ) : (
-        <span className="txtimg">{item.name}</span>
-      )}
-      <span className="rt">
-        <b>{item.name}</b>
-        {item.desc && <small>{item.desc}</small>}
-      </span>
-      {item.price ? <span className="pr">{eur(item.price)}</span> : <span className="pr na">Price soon</span>}
-    </ItemButton>
   );
 }
 
@@ -87,7 +62,7 @@ export function Tile({ item }: { item: Item }) {
   );
 }
 
-export function Find({ variant }: { variant: Variant }) {
+export function Find() {
   return (
     <div className="find">
       <h2>Find us</h2>
@@ -103,7 +78,7 @@ export function Find({ variant }: { variant: Variant }) {
       </p>
       <Hours />
       <p>
-        <Link className="btn" href={`/${variant}/contact`}>
+        <Link className="btn" href="/contact">
           Contact
         </Link>
       </p>

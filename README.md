@@ -1,11 +1,9 @@
 # Lalezar Doner — concept site
 
-Two design directions for Lalezar Doner (Brsalje 10, Dubrovnik), built by Digital Lab to show the client:
+Concept site for Lalezar Doner (Brsalje 10, Dubrovnik), built by Digital Lab to show the client.
+Direction: Izlog — neon sign, colour blocks, menu as tiles.
 
-- `/razanj` — Ražanj: cinematic, gold on black, the spit first
-- `/izlog` — Izlog: neon sign, colour blocks, menu as tiles
-
-Each has a home page, a menu with a demo cart and checkout (nothing is sent), and a contact page.
+Pages: home, menu with a demo cart and checkout (nothing is sent), contact.
 Prices are only those on the current delivery menu; other items show "Price soon".
 The site is `noindex` until the client approves.
 

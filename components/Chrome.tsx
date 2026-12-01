@@ -3,26 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { HOURS, deliversTo, eur, type Variant } from "@/lib/data";
+import { HOURS, deliversTo, eur } from "@/lib/data";
 import { useCart } from "./Cart";
 
-export function Header({ variant }: { variant: Variant }) {
+const LINKS: [string, string][] = [
+  ["/", "Home"],
+  ["/menu", "Menu"],
+  ["/contact", "Contact"],
+];
+
+export function Header() {
   const path = usePathname();
   const { count, openCart } = useCart();
-  const base = `/${variant}`;
-  const links: [string, string][] = [
-    [base, "Home"],
-    [`${base}/menu`, "Menu"],
-    [`${base}/contact`, "Contact"],
-  ];
   return (
     <header className="hd">
-      <Link className="brand" href={base} aria-label="Lalezar Doner, home">
+      <Link className="brand" href="/" aria-label="Lalezar Doner, home">
         <img className="em" src="/brand/lalezar-emblem-gold.svg" alt="" width={46} height={46} />
         <img className="nm" src="/brand/lalezar-name-gold.svg" alt="" width={124} height={20} />
       </Link>
       <nav className="nav" aria-label="Main">
-        {links.map(([href, label]) => (
+        {LINKS.map(([href, label]) => (
           <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>
             {label}
           </Link>
@@ -34,7 +34,7 @@ export function Header({ variant }: { variant: Variant }) {
             Cart <i>{count}</i>
           </button>
         )}
-        <Link className="btn gold" href={`${base}/menu`}>
+        <Link className="btn gold" href="/menu">
           Order
         </Link>
       </div>
@@ -99,12 +99,12 @@ export function Hours() {
   );
 }
 
-export function MobileBar({ variant }: { variant: Variant }) {
+export function MobileBar() {
   const { count, total, openCart } = useCart();
   const now = useOpenNow();
   return (
     <nav className="mbar" aria-label="Quick actions">
-      <Link href={`/${variant}/contact#hours`}>
+      <Link href="/contact#hours">
         Hours<small>{now ? (now.closed ? "Closed now" : "Open now") : "08–22"}</small>
       </Link>
       {count > 0 ? (
@@ -113,11 +113,11 @@ export function MobileBar({ variant }: { variant: Variant }) {
           <small>{eur(total)}</small>
         </button>
       ) : (
-        <Link className="mid" href={`/${variant}/menu`}>
+        <Link className="mid" href="/menu">
           Order
         </Link>
       )}
-      <Link href={`/${variant}/contact`}>
+      <Link href="/contact">
         Find us<small>Pile</small>
       </Link>
     </nav>
