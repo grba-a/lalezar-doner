@@ -1,0 +1,119 @@
+// Real facts only. Prices: Glovo delivery menu as seen on 2026-12-01.
+// Items with price null wait for the client's full menu; their names are descriptive placeholders.
+
+export type Variant = "razanj" | "izlog";
+export const VARIANTS: Variant[] = ["razanj", "izlog"];
+export const VARIANT_NAME: Record<Variant, string> = { razanj: "Ražanj", izlog: "Izlog" };
+export const isVariant = (v: string): v is Variant => (VARIANTS as string[]).includes(v);
+
+export type Item = { id: string; name: string; desc?: string; price: number | null; img?: string; drink?: boolean };
+export type Category = { id: string; name: string; items: Item[] };
+
+export const DRINKS = [
+  "Coca-Cola",
+  "Coca-Cola Zero",
+  "Fanta",
+  "Sprite",
+  "Cappy Orange",
+  "Cappy Apple",
+  "Peach Iced Tea",
+  "Bitter Lemon",
+  "Natural Water",
+  "Sparkling Water",
+];
+
+export const MENU: Category[] = [
+  {
+    id: "doner",
+    name: "Döner",
+    items: [
+      { id: "dc1", name: "Beef döner combo", desc: "Beef döner wrap 180 g, classic fries, soft drink 0.33 l", price: 19.99, img: "wrap-beef", drink: true },
+      { id: "dc2", name: "Chicken döner combo", desc: "Chicken döner wrap 180 g, classic fries, soft drink 0.33 l", price: 18.59, img: "wrap-chicken", drink: true },
+      { id: "fal", name: "Falafel wrap", desc: "Falafel, salad and sauce in a warm wrap", price: null, img: "wrap-veg" },
+    ],
+  },
+  {
+    id: "bowls",
+    name: "Bowls",
+    items: [
+      { id: "bb", name: "Beef bowl", desc: "Hummus, rice, fries, green salad, tomato, pickles, red cabbage, bell pepper", price: 17.5, img: "bowl-beef" },
+      { id: "cb", name: "Chicken bowl", desc: "Hummus, rice, fries, green salad, tomato, pickles, red cabbage, bell pepper", price: 14.5, img: "bowl-chicken" },
+      { id: "sb", name: "Shrimp bowl", desc: "Glazed shrimp over salad and pickles", price: null, img: "shrimp-bowl" },
+    ],
+  },
+  {
+    id: "chicken",
+    name: "Chicken",
+    items: [
+      { id: "bk", name: "Chicken bucket", desc: "Crispy fried chicken pieces in the striped bucket", price: null, img: "bucket" },
+      { id: "cp", name: "Crispy chicken plate", desc: "Fried chicken, fries, brioche bun and gravy", price: null, img: "chicken-plate" },
+      { id: "gw", name: "Glazed wings", desc: "Sticky glazed wings with sesame", price: null, img: "wings" },
+      { id: "bi", name: "Chicken bites", desc: "Crumbed chicken bites with house sauce", price: null, img: "chicken-bites" },
+    ],
+  },
+  {
+    id: "burgers",
+    name: "Burgers",
+    items: [
+      { id: "bu1", name: "Beef burger", desc: "Beef patty, cheese, salad, sesame bun", price: null, img: "burger" },
+      { id: "bu2", name: "Crispy chicken burger", desc: "Crispy chicken, salad, sauce, sesame bun", price: null, img: "burger-chicken" },
+    ],
+  },
+  {
+    id: "pizza",
+    name: "Pizza",
+    items: [
+      { id: "pz1", name: "Tomato and mozzarella pizza", desc: "Olives and basil", price: null, img: "pizza" },
+      { id: "pz2", name: "Grilled vegetable pizza", desc: "Aubergine, courgette, peppers", price: null, img: "pizza-veg" },
+    ],
+  },
+  {
+    id: "sides",
+    name: "Sides",
+    items: [
+      { id: "f1", name: "Classic fries", price: null, img: "fries-classic" },
+      { id: "f2", name: "Loaded fries", desc: "Fries with sauce and cheese", price: null, img: "fries-loaded" },
+      { id: "f3", name: "Sweet potato fries", price: null, img: "fries-sweet" },
+    ],
+  },
+  {
+    id: "sharing",
+    name: "Sharing",
+    items: [{ id: "box", name: "Sharing box", desc: "Döner wraps, crispy chicken, wings, burgers and fries in one golden box", price: null, img: "box" }],
+  },
+  {
+    id: "drinks",
+    name: "Drinks",
+    items: [
+      { id: "ay", name: "Homemade ayran", price: 3.9 },
+      { id: "mo", name: "Monster", price: 5.5 },
+      ...DRINKS.map((d, i) => ({ id: "d" + i, name: d, desc: "0.33 l", price: 4.1 })),
+    ],
+  },
+];
+
+export const ITEMS: Record<string, Item> = Object.fromEntries(MENU.flatMap((c) => c.items.map((i) => [i.id, i])));
+export const SIGNATURE = ["dc1", "dc2", "bb", "cb"].map((id) => ITEMS[id]);
+
+export const eur = (n: number) => n.toFixed(2).replace(".", ",") + " €";
+
+export const HOURS: [string, string][] = [
+  ["Monday", "08–22"],
+  ["Tuesday", "Closed"],
+  ["Wednesday", "08–22"],
+  ["Thursday", "08–22"],
+  ["Friday", "08–23"],
+  ["Saturday", "08–23"],
+  ["Sunday", "08–22"],
+];
+
+export const PHONE = "091 613 3468";
+export const PHONE_HREF = "tel:+385916133468";
+export const EMAIL = "lalezardubrovnik@gmail.com";
+export const MAPS = "https://www.google.com/maps/search/?api=1&query=Lalezar+Doner+Brsalje+10+Dubrovnik";
+
+// Short phrases quoted from public Google and Tripadvisor reviews (seen 2026-12-01).
+// Placeholder until the live Google reviews widget goes in at the WordPress stage.
+export const QUOTES = ["Best doner we had in Croatia!", "The spicy sauce was actually spicy.", "The outdoor terrace is to die for."];
+
+export const deliversTo = (addr: string) => /\b20000\b/.test(addr) || /dubrovnik/i.test(addr);
