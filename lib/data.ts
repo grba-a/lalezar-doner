@@ -121,7 +121,7 @@ export const IG_MENU: Category[] = [
     id: "ig-plates",
     name: "Doner plates",
     items: [
-      { id: "ig-bdp", name: "Beef doner plate", desc: "Mix salad, lavash bread, french fries, beef panko, beef doner meat 180 g", price: 21, base: 22.99 },
+      { id: "ig-bdp", name: "Beef doner plate", desc: "Mix salad, lavash bread, french fries, beef panko, beef doner meat 180 g", price: 21, base: 22.99, img: "doner-plate" },
       { id: "ig-cdp", name: "Chicken doner plate", desc: "Mix salad, lavash bread, french fries, chicken panko, chicken doner meat 180 g", price: 18, base: 17.99 },
     ],
   },
@@ -132,7 +132,7 @@ export const IG_MENU: Category[] = [
       { id: "ig-cb", name: "Chicken bowl", desc: BOWL_DESC + "chicken katsu, teriyaki sauce", price: 15, base: 14.5, img: "bowl-chicken" },
       { id: "ig-bb", name: "Beef bowl", desc: BOWL_DESC + "grilled Angus beef, teriyaki sauce", price: 21, base: 21, img: "bowl-beef" },
       { id: "ig-sb", name: "Shrimp bowl", desc: BOWL_DESC + "shrimp, teriyaki sauce", price: 18, base: 18, img: "shrimp-bowl" },
-      { id: "ig-slb", name: "Salmon bowl", desc: BOWL_DESC + "fresh grilled salmon, teriyaki sauce", price: 17.5, base: 17.5 },
+      { id: "ig-slb", name: "Salmon bowl", desc: BOWL_DESC + "fresh grilled salmon, teriyaki sauce", price: 17.5, base: 17.5, img: "salmon-bowl" },
     ],
   },
   {

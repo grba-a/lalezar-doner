@@ -43,14 +43,37 @@ function Word({ word, img, alt, round }: { word: string; img: string; alt: strin
   );
 }
 
-function Row({ item }: { item: Item }) {
+// Menu card: the dish on an orange scalloped disc (their sticker shape); no photo = short name in Noot
+function Card({ item }: { item: Item }) {
+  const grams = item.name.match(/ \((\d+ g)\)$/);
+  const name = item.name.replace(/ \(\d+ g\)$/, "");
   return (
-    <ItemButton id={item.id} className="row">
+    <ItemButton id={item.id} className="dish">
+      <span className="disc" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <path d={BADGE} />
+        </svg>
+        {item.img ? (
+          <Image src={cut(item.img)} alt="" width={900} height={900} sizes="(min-width: 1500px) 263px, (min-width: 900px) calc(21vw - 40px), calc(42vw - 21px)" />
+        ) : (
+          <span className="nm">
+            {name
+              .replace(" doner", "")
+              .split(" ")
+              .map((w, k) => (k ? [<br key={k} />, w] : w))}
+          </span>
+        )}
+      </span>
       {/* grams stay lower case, as on their menu slides */}
-      <b>{item.name.replace(/ \(\d+ g\)$/, "")}{/\(\d+ g\)$/.test(item.name) && <span className="u">&nbsp;{item.name.match(/\(\d+ g\)$/)![0]}</span>}</b>
-      <span className="pc">{eur(item.price!)}</span>
-      <span className="add" aria-hidden="true">
-        +
+      <b>
+        {name}
+        {grams && <span className="u">&nbsp;({grams[1].replace(" ", "\u00a0")})</span>}
+      </b>
+      <span className="pr">
+        <span className="pc">{eur(item.price!)}</span>
+        <span className="add" aria-hidden="true">
+          +
+        </span>
       </span>
       {item.base !== undefined && (
         <small>
@@ -108,17 +131,16 @@ export default function NewHome() {
       <section className="board" id="menu" aria-labelledby="menu-h">
         <h2 id="menu-h">Straight off the spit</h2>
         <p className="lead">Our new menu. Tap a dish to add it to your order.</p>
-        <div className="cols">
-          {[doner, plates, bowls].map((c) => (
-            <div key={c.id}>
-              <h3>{c.name}</h3>
+        {[doner, plates, bowls].map((c) => (
+          <div key={c.id} className="cat">
+            <h3>{c.name}</h3>
+            <div className="grid">
               {c.items.map((i) => (
-                <Row key={i.id} item={i} />
+                <Card key={i.id} item={i} />
               ))}
             </div>
-          ))}
-        </div>
-        <Image className="dish" src={cut("bowl-beef")} alt="" width={600} height={600} sizes="20vw" />
+          </div>
+        ))}
       </section>
 
       <section className="bucket" aria-labelledby="bucket-h">

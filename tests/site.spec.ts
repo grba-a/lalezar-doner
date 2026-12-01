@@ -104,3 +104,17 @@ test("/new: order from the Instagram menu board, cart in the header", async ({ p
   await page.locator(".nh .ord").click();
   await expect(page.getByRole("dialog", { name: "Your order" })).toContainText("40,50 €");
 });
+
+test("/new: every dish sits on a disc with its photo or its name", async ({ page }) => {
+  await page.goto("/new");
+  const cards = page.locator(".board .dish");
+  await expect(cards).toHaveCount(10);
+  const imgs = page.locator(".board .disc img");
+  await expect(imgs).toHaveCount(7);
+  for (const img of await imgs.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  }
+  await expect(page.locator(".board .disc .nm")).toHaveText(["Beefsandwich", "Chickensandwich", "Chickenplate"]);
+  await expect(page.getByRole("button", { name: /Salmon bowl/ })).toContainText("Price on 10.09.2026.: 17,50 €");
+});
