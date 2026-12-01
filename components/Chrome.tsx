@@ -54,10 +54,18 @@ function useOpenNow(): Now {
         const wd = parts.find((p) => p.type === "weekday")!.value;
         const h = Number(parts.find((p) => p.type === "hour")!.value);
         const row = HOURS.find((r) => r[0] === wd);
-        if (!row || row[1] === "Closed") return setNow({ text: "Closed today", closed: true, today: wd });
+        const idx = HOURS.findIndex((r) => r[0] === wd);
+        const next = () => {
+          for (let k = 1; k <= 7; k++) {
+            const [day, hrs] = HOURS[(idx + k) % 7];
+            if (hrs !== "Closed") return `opens ${k === 1 ? "tomorrow" : day} at ${hrs.split("–")[0]}:00`;
+          }
+          return "";
+        };
+        if (!row || row[1] === "Closed") return setNow({ text: `Closed today · ${next()}`, closed: true, today: wd });
         const [a, b] = row[1].split("–").map(Number);
         if (h >= a && h < b) setNow({ text: `Open now · till ${b}:00`, closed: false, today: wd });
-        else setNow({ text: h < a ? `Closed now · opens at ${String(a).padStart(2, "0")}:00` : "Closed now · opens tomorrow", closed: true, today: wd });
+        else setNow({ text: h < a ? `Closed now · opens at ${String(a).padStart(2, "0")}:00` : `Closed now · ${next()}`, closed: true, today: wd });
       } catch {
         setNow(null);
       }
@@ -139,7 +147,7 @@ export function ZipCheck({ title }: { title: string }) {
         </button>
       </form>
       <p className={"zipres" + (res === true ? " ok" : res === false ? " no" : "")} aria-live="polite">
-        {res === true ? "✓ We deliver here" : res === false ? "Sorry, we only deliver within Dubrovnik 20000" : ""}
+        {res === true ? "✓ We deliver here" : res === false ? "Add your street, number and 20000. We deliver only within Dubrovnik 20000." : ""}
       </p>
     </div>
   );

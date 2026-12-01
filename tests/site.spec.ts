@@ -49,6 +49,9 @@ for (const v of variants) {
     await co.getByLabel("Phone").fill("091 111 2222");
     await co.getByRole("button", { name: "Place order" }).click();
     await expect(co).toContainText("We deliver only within Dubrovnik 20000.");
+    await co.getByLabel("Address").fill("Dubrovnik");
+    await co.getByRole("button", { name: "Place order" }).click();
+    await expect(co).toContainText("Add your street, number and 20000.");
     await co.getByLabel("Address").fill("Ulica od Tabakarije 4, 20000 Dubrovnik");
     await co.getByRole("button", { name: "Place order" }).click();
     await expect(page.getByRole("dialog", { name: "Order placed" })).toBeVisible();

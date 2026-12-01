@@ -13,7 +13,7 @@ function SpitHero() {
   return (
     <picture>
       <source media="(min-width: 900px)" srcSet={d.srcSet} sizes="100vw" />
-      <img {...m} className="hero-img" alt={common.alt} />
+      <img {...m} className="hero-img" alt={common.alt} loading="eager" fetchPriority="high" />
     </picture>
   );
 }

@@ -24,6 +24,21 @@ export const useCart = () => {
 };
 
 const KEY = (v: Variant) => `lalezar-cart-${v}`;
+const MAX_Q = 99;
+
+const validLine = (l: unknown): l is Line => {
+  if (!l || typeof l !== "object") return false;
+  const { id, q, drink } = l as Record<string, unknown>;
+  return (
+    typeof id === "string" &&
+    !!ITEMS[id]?.price &&
+    Number.isInteger(q) &&
+    (q as number) > 0 &&
+    (q as number) <= MAX_Q &&
+    typeof drink === "string" &&
+    (drink === "" || DRINKS.includes(drink))
+  );
+};
 
 export function CartProvider({ variant, children }: { variant: Variant; children: React.ReactNode }) {
   const [lines, setLines] = useState<Line[]>([]);
@@ -33,17 +48,20 @@ export function CartProvider({ variant, children }: { variant: Variant; children
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // the basket survives a reload for this viewer only; it is a convenience, so storage errors are ignored
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(KEY(variant));
-      if (raw) setLines((JSON.parse(raw) as Line[]).filter((l) => ITEMS[l.id]?.price));
+      const raw = JSON.parse(localStorage.getItem(KEY(variant)) ?? "[]");
+      if (Array.isArray(raw)) setLines(raw.filter(validLine));
     } catch {}
+    setLoaded(true);
   }, [variant]);
   useEffect(() => {
+    if (!loaded) return;
     try {
       localStorage.setItem(KEY(variant), JSON.stringify(lines));
     } catch {}
-  }, [lines, variant]);
+  }, [lines, variant, loaded]);
 
   const count = lines.reduce((a, l) => a + l.q, 0);
   const total = lines.reduce((a, l) => a + l.q * (ITEMS[l.id].price ?? 0), 0);
@@ -65,7 +83,7 @@ export function CartProvider({ variant, children }: { variant: Variant; children
   const add = (id: string, q: number, drink: string) => {
     setLines((ls) => {
       const ex = ls.find((l) => l.id === id && l.drink === drink);
-      return ex ? ls.map((l) => (l === ex ? { ...l, q: l.q + q } : l)) : [...ls, { id, q, drink }];
+      return ex ? ls.map((l) => (l === ex ? { ...l, q: Math.min(MAX_Q, l.q + q) } : l)) : [...ls, { id, q, drink }];
     });
     setSheet(null);
     setToast("Added · " + ITEMS[id].name);
@@ -92,15 +110,17 @@ export function CartProvider({ variant, children }: { variant: Variant; children
           variant={variant}
         />
       )}
-      {drawer === "checkout" && <Checkout total={total} onClose={close} onDone={() => setDrawer("done")} />}
-      {drawer === "done" && (
-        <Done
-          onClose={() => {
+      {drawer === "checkout" && (
+        <Checkout
+          total={total}
+          onClose={close}
+          onDone={() => {
             setLines([]);
-            close();
+            setDrawer("done");
           }}
         />
       )}
+      {drawer === "done" && <Done onClose={close} />}
       <div className="toast" role="status" aria-live="polite">
         {toast && <span>{toast}</span>}
       </div>
@@ -110,12 +130,35 @@ export function CartProvider({ variant, children }: { variant: Variant; children
 
 function Overlay({ label, side, onClose, children }: { label: string; side?: boolean; onClose: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  // modal for real: the page behind goes inert, focus moves in, and returns to the opener on close
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const page = document.querySelector<HTMLElement>(".s");
+    page?.setAttribute("inert", "");
     ref.current?.focus();
+    return () => {
+      page?.removeAttribute("inert");
+      const back = opener && document.contains(opener) ? opener : document.querySelector<HTMLElement>(".hd .btn.gold");
+      back?.focus();
+    };
   }, []);
+  // keep Tab inside the dialog
+  const trap = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab" || !ref.current) return;
+    const f = [...ref.current.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea")].filter((el) => !el.hasAttribute("disabled"));
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === ref.current)) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
   return (
     <div className={"ovx" + (side ? " side" : "")} onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="sh" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={ref}>
+      <div className="sh" role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={ref} onKeyDown={trap}>
         <div className="grab" aria-hidden="true" />
         <button className="x" onClick={onClose} aria-label="Close">
           ✕
@@ -158,7 +201,7 @@ function ItemSheet({ id, onClose, onAdd }: { id: string; onClose: () => void; on
                 −
               </button>
               <b aria-live="polite">{q}</b>
-              <button onClick={() => setQ(q + 1)} aria-label="One more">
+              <button onClick={() => setQ(Math.min(MAX_Q, q + 1))} aria-label="One more">
                 +
               </button>
             </div>
@@ -190,7 +233,7 @@ function CartDrawer({
   variant: Variant;
 }) {
   const bump = (k: number, d: number) =>
-    setLines((ls) => ls.flatMap((l, j) => (j !== k ? [l] : l.q + d < 1 ? [] : [{ ...l, q: l.q + d }])));
+    setLines((ls) => ls.flatMap((l, j) => (j !== k ? [l] : l.q + d < 1 ? [] : [{ ...l, q: Math.min(MAX_Q, l.q + d) }])));
   return (
     <Overlay label="Your order" side onClose={onClose}>
       <div className="bd">
@@ -256,7 +299,7 @@ function Checkout({ total, onClose, onDone }: { total: number; onClose: () => vo
     const addr = String(f.get("addr") ?? "");
     if (!name) return setErr("Please add your name.");
     if (phone.length < 6) return setErr("Please add a phone number.");
-    if (mode === "delivery" && !deliversTo(addr)) return setErr("We deliver only within Dubrovnik 20000.");
+    if (mode === "delivery" && !deliversTo(addr)) return setErr("Add your street, number and 20000. We deliver only within Dubrovnik 20000.");
     setErr("");
     onDone();
   };

@@ -116,4 +116,10 @@ export const MAPS = "https://www.google.com/maps/search/?api=1&query=Lalezar+Don
 // Placeholder until the live Google reviews widget goes in at the WordPress stage.
 export const QUOTES = ["Best doner we had in Croatia!", "The spicy sauce was actually spicy.", "The outdoor terrace is to die for."];
 
-export const deliversTo = (addr: string) => /\b20000\b/.test(addr) || /dubrovnik/i.test(addr);
+// Delivery only within Dubrovnik 20000: the address needs a street with a number and the postcode 20000, and no other postcode.
+export const deliversTo = (addr: string) => {
+  const codes = addr.match(/\b\d{5}\b/g) ?? [];
+  if (!codes.length || codes.some((c) => c !== "20000")) return false;
+  const rest = addr.replace(/\b20000\b/g, " ");
+  return /\p{L}{3,}/u.test(rest) && /\b\d{1,4}[a-z]?\b/i.test(rest);
+};

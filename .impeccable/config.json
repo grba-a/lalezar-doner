@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "components/Homes.tsx"
+        ],
+        "createdAt": "2026-12-01T14:12:26.687Z",
+        "reason": "Claude: <img {...props}> gets src from next/image getImageProps (art-directed <picture>); WebKit test asserts no broken images at 1440/360/390/430"
+      }
+    ]
+  }
+}
