@@ -135,13 +135,16 @@ function Overlay({ label, side, onClose, children }: { label: string; side?: boo
   // modal for real: the page behind goes inert, focus moves in, and returns to the opener on close
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    // .s wraps the live design, .nw the /new concept
-    const page = document.querySelector<HTMLElement>(".s, .nw");
+    // .nw wraps the page (header, main, footer)
+    const page = document.querySelector<HTMLElement>(".nw");
     page?.setAttribute("inert", "");
     ref.current?.focus();
     return () => {
       page?.removeAttribute("inert");
-      const back = opener && document.contains(opener) ? opener : document.querySelector<HTMLElement>(".hd .btn.gold, .nh .ord");
+      // the opener only if it is still a real, visible control (Safari may not focus a tapped button, and the
+      // phone menu or a resize can hide it); else the basket icon or the Order pill, whichever is showing
+      const usable = (el: HTMLElement | null): el is HTMLElement => !!el && el !== document.body && document.contains(el) && el.offsetParent !== null && !el.closest("[inert]");
+      const back = usable(opener) ? opener : [...document.querySelectorAll<HTMLElement>(".nh .bag, .nh .ord")].find(usable);
       back?.focus();
     };
   }, []);

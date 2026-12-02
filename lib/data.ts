@@ -1,5 +1,4 @@
-// Real facts only. Prices: Glovo delivery menu as seen on 2026-12-01.
-// Items with price null wait for the client's full menu; their names are descriptive placeholders.
+// Real facts only. Menu and prices: the client's own Instagram menu (2026-11-23).
 
 // base = the price on 10.09.2026 (bazna cijena), shown next to prices from the client's own menu
 export type Item = { id: string; name: string; desc?: string; price: number | null; img?: string; drink?: boolean; base?: number };
@@ -18,103 +17,117 @@ export const DRINKS = [
   "Sparkling Water",
 ];
 
-// Drink photos: Unsplash / Pexels licence (free, no attribution), cut out locally. Bitter Lemon has none yet.
-// Juices and waters are generic glasses/bottles, not the brand.
-const DRINK_IMG: Record<string, string | undefined> = {
-  "Coca-Cola": "coca-cola",
-  "Coca-Cola Zero": "coca-cola-zero",
-  Fanta: "fanta",
-  Sprite: "sprite",
-  "Cappy Orange": "orange-juice",
-  "Cappy Apple": "apple-juice",
-  "Peach Iced Tea": "peach-tea",
-  "Natural Water": "water",
-  "Sparkling Water": "sparkling",
-};
-
-export const MENU: Category[] = [
+// The client's own menu, copied exactly from their Instagram highlight „Novi meni“ (9 slides, read 2026-12-02;
+// slides kept in ~/Projects/lalezar-doner-web/design/instagram-2026-12-02/novi-meni). base = the grey 10.09.2026 price.
+// Order and names as on their slides; ids of the first home-page dishes (ig-*) are kept so saved baskets survive.
+const WRAP_DESC = "red cabbage pickles, cucumber pickles, tomato, green salad, red onion, spicy mayo and garlic mayo sauce";
+const BOWL_DESC = "Steamed rice, red cabbage, tomato, cucumber pickles, red bell pepper, ";
+const CAESAR = "Iceberg lettuce, Caesar sauce, parmesan cheese, cherry tomatoes, boiled egg, ";
+const FRIED = "+ french fries + bread";
+const same = (id: string, name: string, price: number, desc?: string, img?: string): Item => ({ id, name, desc, price, base: price, img });
+// Categories as on their slides; MENU below puts the mains first (Petar 2026-12-02)
+const SLIDES: Category[] = [
   {
-    id: "doner",
-    name: "Döner",
+    id: "fries",
+    name: "French fries",
     items: [
-      { id: "dc1", name: "Beef döner combo", desc: "Beef döner wrap 180 g, classic fries, soft drink 0.33 l", price: 19.99, img: "wrap-beef", drink: true },
-      { id: "dc2", name: "Chicken döner combo", desc: "Chicken döner wrap 180 g, classic fries, soft drink 0.33 l", price: 18.59, img: "wrap-chicken", drink: true },
-      { id: "fal", name: "Falafel wrap", desc: "Falafel, salad and sauce in a warm wrap", price: null, img: "wrap-veg" },
+      same("fr-classic", "French fries classic", 3.99, undefined, "fries-classic"),
+      same("fr-cheese", "French fries cheese", 5.1, undefined, "fries-loaded"),
+      same("fr-spicy", "French fries spicy", 5.1),
+      same("fr-sweet", "Sweet potato fries", 5.99, undefined, "fries-sweet"),
     ],
   },
   {
-    id: "bowls",
-    name: "Bowls",
+    id: "salads",
+    name: "Salads",
     items: [
-      { id: "bb", name: "Beef bowl", desc: "Hummus, rice, fries, green salad, tomato, pickles, red cabbage, bell pepper", price: 17.5, img: "bowl-beef" },
-      { id: "cb", name: "Chicken bowl", desc: "Hummus, rice, fries, green salad, tomato, pickles, red cabbage, bell pepper", price: 14.5, img: "bowl-chicken" },
-      { id: "sb", name: "Shrimp bowl", desc: "Glazed shrimp over salad and pickles", price: null, img: "shrimp-bowl" },
+      same("sa-cc", "Caesar salad with chicken", 12.5, CAESAR + "chicken kebab"),
+      same("sa-cb", "Caesar salad with beef", 13.5, CAESAR + "beef kebab"),
+      same("sa-gr", "Greek salad", 12.5, "Tomatoes, green bell pepper, red bell pepper, cucumber, red onion, mixed green salad, feta cheese, olives, Greek dressing"),
+      same("sa-sl", "Slaw salad", 10.5, "Coleslaw, carrots, red cabbage, parsley, cherry tomatoes, dressing"),
+      same("sa-mg", "Mango salad", 11.5, "Diced mango, lettuce, sweet corn, cashew nuts, parsley, carrots, sesame mayo sauce"),
     ],
   },
   {
-    id: "chicken",
-    name: "Chicken",
+    id: "falafel",
+    name: "Falafel",
+    items: [same("fa-1", "Sandwich or falafel wrap", 7.9, "Red cabbage pickles, cucumber pickles, bell pepper, tomato, green salad, red onion, spicy mayo and garlic mayo sauce", "wrap-veg")],
+  },
+  {
+    id: "sides",
+    name: "Side dishes",
     items: [
-      { id: "bk", name: "Chicken bucket", desc: "Crispy fried chicken pieces in the striped bucket", price: null, img: "bucket" },
-      { id: "cp", name: "Crispy chicken plate", desc: "Fried chicken, fries, brioche bun and gravy", price: null, img: "chicken-plate" },
-      { id: "gw", name: "Glazed wings", desc: "Sticky glazed wings with sesame", price: null, img: "wings" },
-      { id: "bi", name: "Chicken bites", desc: "Crumbed chicken bites with house sauce", price: null, img: "chicken-bites" },
+      same("sd-bp", "Beef panko", 9.5, "200 g ground beef, 100 g classic fries, dynamite mayo sauce"),
+      same("sd-cp", "Chicken panko", 8, "200 g ground chicken, 100 g classic fries, yum yum mayo sauce"),
+      { id: "sd-cs", name: "Chicken strips", desc: "Chicken breast, dynamite mayo sauce", price: 7.5, base: 5.5 },
+      same("sd-cw", "Chicken wings", 11.5, "300 g chicken wings, spicy caramelised teriyaki sauce, white sesame seeds", "wings"),
+      same("sd-chp", "Cheese panko", 6.5, "Breaded melted cheddar cheese, yum yum mayo sauce"),
+      same("sd-ccf", "Crispy chicken fillet", 13.5, "300 g chicken breast, 200 g classic fries, yum yum mayo sauce"),
     ],
   },
   {
     id: "burgers",
     name: "Burgers",
     items: [
-      { id: "bu1", name: "Beef burger", desc: "Beef patty, cheese, salad, sesame bun", price: null, img: "burger" },
-      { id: "bu2", name: "Crispy chicken burger", desc: "Crispy chicken, salad, sauce, sesame bun", price: null, img: "burger-chicken" },
+      { id: "bu-cs", name: "Classic smash burger", desc: "Double beef patty, lettuce, tomato, cucumber pickles, red onion, yum yum sauce", price: 15.5, base: 16.5 },
+      { id: "bu-ch", name: "Cheese smash burger", desc: "Double beef patty, double cheddar cheese, lettuce, tomato, cucumber pickles, red onion, yum yum sauce", price: 16.5, base: 17.5 },
+      same("bu-vg", "Veggie burger", 14, "Hash brown, lettuce, tomato, cucumber pickles, red onion, grilled mushrooms, yum yum mayo sauce"),
+      same("bu-ck", "Chicken burger", 14.5, "Crispy chicken fillet, tomato, lettuce, red onion, cheddar cheese, spicy mayo and yum yum mayo sauce", "burger-chicken"),
+      same("bu-lr", "Lale Rock burger", 17.5, "Triple beef patty, lettuce, tomato, jalapeño pickles, cucumber pickles, double cheddar cheese, red onion, spicy mayo and yum yum mayo sauce"),
     ],
   },
   {
-    id: "pizza",
-    name: "Pizza",
+    id: "ig-bowls",
+    name: "Rice bowls",
     items: [
-      { id: "pz1", name: "Tomato and mozzarella pizza", desc: "Olives and basil", price: null, img: "pizza" },
-      { id: "pz2", name: "Grilled vegetable pizza", desc: "Aubergine, courgette, peppers", price: null, img: "pizza-veg" },
+      { id: "ig-cb", name: "Chicken bowl", desc: BOWL_DESC + "chicken katsu, teriyaki sauce", price: 15, base: 14.5, img: "bowl-chicken" },
+      same("ig-bb", "Beef bowl", 21, BOWL_DESC + "grilled Angus beef, teriyaki sauce", "bowl-beef"),
+      same("ig-sb", "Shrimp bowl", 18, BOWL_DESC + "shrimp, teriyaki sauce", "shrimp-bowl"),
+      same("ig-slb", "Salmon bowl", 17.5, BOWL_DESC + "fresh grilled salmon, teriyaki sauce", "salmon-bowl"),
     ],
   },
-  {
-    id: "sides",
-    name: "Sides",
-    items: [
-      { id: "f1", name: "Classic fries", price: null, img: "fries-classic" },
-      { id: "f2", name: "Loaded fries", desc: "Fries with sauce and cheese", price: null, img: "fries-loaded" },
-      { id: "f3", name: "Sweet potato fries", price: null, img: "fries-sweet" },
-    ],
-  },
-  {
-    id: "sharing",
-    name: "Sharing",
-    items: [{ id: "box", name: "Sharing box", desc: "Döner wraps, crispy chicken, wings, burgers and fries in one golden box", price: null, img: "box" }],
-  },
-  {
-    id: "drinks",
-    name: "Drinks",
-    items: [
-      { id: "ay", name: "Homemade ayran", price: 3.9, img: "ayran" },
-      { id: "mo", name: "Monster", price: 5.5, img: "monster" },
-      ...DRINKS.map((d, i) => ({ id: "d" + i, name: d, desc: "0.33 l", price: 4.1, img: DRINK_IMG[d] })),
-    ],
-  },
-];
-
-// The client's own menu, copied exactly from their Instagram „NOVI MENI“ slides (posted 2026-11-23, grey prices dated 10.09.2026).
-// Used by the /new concept only; the live /menu still shows the Glovo prices above.
-const WRAP_DESC = "red cabbage pickles, cucumber pickles, tomato, green salad, red onion, spicy mayo and garlic mayo sauce";
-const BOWL_DESC = "Steamed rice, red cabbage, tomato, cucumber pickles, red bell pepper, ";
-export const IG_MENU: Category[] = [
   {
     id: "ig-doner",
     name: "Doner kebab",
     items: [
       { id: "ig-bdw", name: "Beef doner wrap (180 g)", desc: "Beef kebab, " + WRAP_DESC, price: 14.5, base: 14.99, img: "wrap-beef" },
-      { id: "ig-cdw", name: "Chicken doner wrap (180 g)", desc: "Chicken kebab, " + WRAP_DESC, price: 11.5, base: 11.99, img: "wrap-chicken" },
       { id: "ig-bds", name: "Beef doner sandwich (180 g)", desc: "Beef kebab, " + WRAP_DESC, price: 14.5, base: 14.99 },
+      { id: "ig-cdw", name: "Chicken doner wrap (180 g)", desc: "Chicken kebab, " + WRAP_DESC, price: 11.5, base: 11.99, img: "wrap-chicken" },
       { id: "ig-cds", name: "Chicken doner sandwich (180 g)", desc: "Chicken kebab, " + WRAP_DESC, price: 11.5, base: 11.99 },
+    ],
+  },
+  {
+    id: "pizzas",
+    name: "Pizzas",
+    items: [
+      { id: "pz-mar", name: "Margherita", desc: "Tomato sauce, mozzarella cheese, olives", price: 13, base: 14, img: "pizza" },
+      { id: "pz-fun", name: "Funghi", desc: "Tomato sauce, mozzarella cheese, mushrooms, olives", price: 14, base: 15 },
+      { id: "pz-4f", name: "Quattro formaggi", desc: "Tomato sauce, mozzarella cheese, gorgonzola, Grana Padano and Edam cheese", price: 17, base: 18 },
+      { id: "pz-dal", name: "Dalmatia", desc: "Tomato sauce, mozzarella cheese, fresh tomato, capers, Adriatic salted anchovies, garlic, parsley, extra virgin olive oil", price: 17.5, base: 18.5 },
+      same("pz-ton", "Al tonno", 17, "Tomato sauce, mozzarella cheese, tuna, capers, red onion, oregano, extra virgin olive oil"),
+      { id: "pz-ver", name: "Verdure", desc: "Tomato sauce, mozzarella cheese, grilled mushrooms, eggplant, zucchini, bell pepper", price: 15, base: 16, img: "pizza-veg" },
+      { id: "pz-bre", name: "Bresaola", desc: "Bresaola, rocket, sun-dried tomato, Grana Padano, olive oil, balsamic vinegar", price: 19.5, base: 21 },
+      { id: "pz-ruc", name: "Rucola", desc: "Mozzarella cheese, Genovese pesto, rocket, oregano", price: 17, base: 18 },
+    ],
+  },
+  {
+    id: "fried",
+    name: "Lalezar fried chicken",
+    items: [
+      same("fc-br", "Chicken breast " + FRIED, 15.5, undefined, "chicken-plate"),
+      same("fc-th", "Chicken thigh " + FRIED, 15.5),
+      same("fc-wi", "Chicken wings " + FRIED, 15.5),
+      same("fc-le", "Chicken leg " + FRIED, 15.5),
+    ],
+  },
+  {
+    id: "ig-bucket",
+    name: "Lalezar chicken bucket",
+    items: [
+      same("ig-bk3", "Chicken bucket 3 pcs", 26, undefined, "bucket"),
+      same("ig-bk5", "Chicken bucket 5 pcs", 43, undefined, "bucket"),
+      same("ig-bk8", "Chicken bucket 8 pcs", 69, undefined, "bucket"),
+      same("ig-bk10", "Chicken bucket 10 pcs", 86, undefined, "bucket"),
     ],
   },
   {
@@ -126,30 +139,65 @@ export const IG_MENU: Category[] = [
     ],
   },
   {
-    id: "ig-bowls",
-    name: "Rice bowls",
+    id: "combos",
+    name: "Lale combo meals",
     items: [
-      { id: "ig-cb", name: "Chicken bowl", desc: BOWL_DESC + "chicken katsu, teriyaki sauce", price: 15, base: 14.5, img: "bowl-chicken" },
-      { id: "ig-bb", name: "Beef bowl", desc: BOWL_DESC + "grilled Angus beef, teriyaki sauce", price: 21, base: 21, img: "bowl-beef" },
-      { id: "ig-sb", name: "Shrimp bowl", desc: BOWL_DESC + "shrimp, teriyaki sauce", price: 18, base: 18, img: "shrimp-bowl" },
-      { id: "ig-slb", name: "Salmon bowl", desc: BOWL_DESC + "fresh grilled salmon, teriyaki sauce", price: 17.5, base: 17.5, img: "salmon-bowl" },
+      same("cm-s1", "S1", 40, "Classic Smash Burger, 5 pcs chicken wings, cheese french fries, 1 fried chicken, 5 pcs cheese panko"),
+      same("cm-s2", "S2", 41.5, "Veggie Burger, french fries, chicken fillet, 5 pcs chicken panko, 1 fried chicken"),
+      same("cm-s3", "S3", 39, "Lale Rock Burger, sweet potato fries, 5 pcs chicken strips, 1 fried chicken, 5 pcs beef panko"),
     ],
   },
   {
-    id: "ig-bucket",
-    name: "Lalezar chicken bucket",
+    id: "appetizer",
+    name: "Lale combo appetizer",
+    items: [same("ca-1", "Lale combo appetizer", 37.5, "Chicken fillet, french fries, chicken wings, cheese panko, beef panko, sweet potato fries")],
+  },
+  {
+    id: "party",
+    name: "Lale party box",
     items: [
-      { id: "ig-bk3", name: "Chicken bucket 3 pcs", price: 26, base: 26, img: "bucket" },
-      { id: "ig-bk5", name: "Chicken bucket 5 pcs", price: 43, base: 43, img: "bucket" },
-      { id: "ig-bk8", name: "Chicken bucket 8 pcs", price: 69, base: 69, img: "bucket" },
-      { id: "ig-bk10", name: "Chicken bucket 10 pcs", price: 86, base: 86, img: "bucket" },
+      same(
+        "pb-1",
+        "Lale party box",
+        132,
+        "Beef Doner Wrap 150 g, Chicken Doner Wrap 150 g, Pizza, 5 pcs fried chicken, 10 pcs chicken wings, chicken fillet 200 g, potato fries 250 g, Classic Burger and Veggie Burger",
+        "box"
+      ),
+    ],
+  },
+  {
+    id: "extras",
+    name: "Add-ons & extras",
+    items: [
+      same("ex-gravy", "Gravy sauce 50 ml", 1),
+      same("ex-spicy", "Spicy mayo sauce 50 ml", 0.5),
+      same("ex-dyn", "Dynamite mayo sauce 50 ml", 0.5),
+      same("ex-garlic", "Garlic mayo sauce 50 ml", 0.5),
+      same("ex-cheese", "Cheese mayo sauce 50 ml", 0.5),
+      same("ex-yum", "Yum yum mayo sauce 50 ml", 0.5),
+      same("ex-buns", "Buns bread", 0.5),
+      same("ex-sbread", "Sandwich bread", 1),
+      same("ex-beef", "Beef kebab meat 75 g", 3.5),
+      same("ex-chick", "Chicken kebab meat 75 g", 2.5),
+      same("ex-rice", "Steamed rice 300 g", 3),
+    ],
+  },
+  {
+    id: "desserts",
+    name: "Desserts",
+    items: [
+      same("de-pc", "Passion čokolada", 8, "Rich chocolate dessert with exotic passion fruit notes"),
+      same("de-vc", "Sweet vanilla cream", 7.5, "Creamy vanilla dessert"),
     ],
   },
 ];
+const ORDER = ["ig-bowls", "ig-doner", "ig-plates", "burgers", "ig-bucket", "fried", "pizzas", "falafel", "combos", "party", "appetizer", "salads", "fries", "sides", "extras", "desserts"];
+export const MENU: Category[] = ORDER.map((id) => SLIDES.find((c) => c.id === id)!);
+export const CAT = Object.fromEntries(MENU.map((c) => [c.id, c])) as Record<string, Category>;
+
 export const BASE_DATE = "10.09.2026.";
 
-export const ITEMS: Record<string, Item> = Object.fromEntries([...MENU, ...IG_MENU].flatMap((c) => c.items.map((i) => [i.id, i])));
-export const SIGNATURE = ["dc1", "dc2", "bb", "cb"].map((id) => ITEMS[id]);
+export const ITEMS: Record<string, Item> = Object.fromEntries(MENU.flatMap((c) => c.items.map((i) => [i.id, i])));
 
 export const eur = (n: number) => n.toFixed(2).replace(".", ",") + " €";
 
@@ -167,13 +215,9 @@ export const PHONE = "091 613 3468";
 export const PHONE_HREF = "tel:+385916133468";
 export const EMAIL = "lalezardubrovnik@gmail.com";
 export const MAPS = "https://www.google.com/maps/search/?api=1&query=Lalezar+Doner+Brsalje+10+Dubrovnik";
-// keyless embed; loaded only after the visitor clicks "Show map"
-export const MAPS_EMBED = "https://maps.google.com/maps?q=Lalezar%20Doner%2C%20Brsalje%2010%2C%2020000%20Dubrovnik&z=17&output=embed";
 
 // every dish photo has a background-free cut-out in /public/cutouts
 export const cut = (img: string) => `/cutouts/${img}.webp`;
-// photos shot so tight that the cut-out has straight edges: shown inside a circle instead
-export const ROUND = new Set(["pizza", "bucket"]);
 
 // Delivery only within Dubrovnik 20000: the address needs a street with a number and the postcode 20000, and no other postcode.
 export const deliversTo = (addr: string) => {
@@ -182,3 +226,6 @@ export const deliversTo = (addr: string) => {
   const rest = addr.replace(/\b20000\b/g, " ");
   return /\p{L}{3,}/u.test(rest) && /\b\d{1,4}[a-z]?\b/i.test(rest);
 };
+
+// Keep a number and its unit on one line ("75 g", "50 ml", "3 pcs")
+export const nb = (s: string) => s.replace(/(\d) (g|ml|pcs)\b/gi, "$1\u00a0$2");

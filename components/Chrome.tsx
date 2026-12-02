@@ -1,55 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { HOURS, MAPS_EMBED, deliversTo, eur, type Category } from "@/lib/data";
-import { useCart } from "./Cart";
-
-const LINKS: [string, string][] = [
-  ["/", "Home"],
-  ["/menu", "Menu"],
-  ["/contact", "Contact"],
-];
-
-// Transparent over the page hero, solid cream once the page scrolls (Breakdance: sticky header, "transparent until scroll")
-export function Header() {
-  const path = usePathname();
-  const { count, openCart } = useCart();
-  const [solid, setSolid] = useState(false);
-  useEffect(() => {
-    const on = () => setSolid(window.scrollY > 8);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
-  }, []);
-  return (
-    <header className={"hd" + (solid ? " solid" : "")}>
-      <Link className="brand" href="/" aria-label="Lalezar Doner, home">
-        <img className="em" src="/brand/lalezar-emblem-bordo.svg" alt="" width={48} height={48} />
-        <img className="nm" src="/brand/lalezar-name-bordo.svg" alt="" width={124} height={20} />
-      </Link>
-      <nav className="nav" aria-label="Main">
-        {LINKS.map(([href, label]) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>
-            {label}
-          </Link>
-        ))}
-      </nav>
-      <div className="acts">
-        {count > 0 && (
-          <button className="btn cartb" onClick={openCart}>
-            Cart <i>{count}</i>
-          </button>
-        )}
-        <Link className="btn gold" href="/menu">
-          Order
-        </Link>
-      </div>
-    </header>
-  );
-}
+import { HOURS, deliversTo } from "@/lib/data";
 
 type Now = { text: string; closed: boolean; today: string } | null;
 
@@ -95,67 +47,6 @@ export function OpenNow() {
   );
 }
 
-export function Hours() {
-  const now = useOpenNow();
-  return (
-    <table className="hours">
-      <caption className="sr">Opening hours</caption>
-      <tbody>
-        {HOURS.map(([d, h]) => (
-          <tr key={d} className={now?.today === d ? "today" : undefined}>
-            <td>{d}</td>
-            <td>{h}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-const Icon = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={d} />
-  </svg>
-);
-const CLOCK = "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z";
-const BAG = "M6 8h12l-1 12H7L6 8zM9 8V6a3 3 0 0 1 6 0v2";
-const PIN = "M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z";
-
-export function MobileBar() {
-  const { count, total, openCart } = useCart();
-  const now = useOpenNow();
-  return (
-    <nav className="mbar" aria-label="Quick actions">
-      <div className="mb">
-        <Link href="/contact#hours">
-          <Icon d={CLOCK} />
-          Hours
-          <small>{now ? (now.closed ? "Closed now" : "Open now") : "08–22"}</small>
-        </Link>
-        {count > 0 ? (
-          <button className="mid" onClick={openCart}>
-            <Icon d={BAG} />
-            <span>
-              Cart · {count}
-              <small>{eur(total)}</small>
-            </span>
-          </button>
-        ) : (
-          <Link className="mid" href="/menu">
-            <Icon d={BAG} />
-            Order
-          </Link>
-        )}
-        <Link href="/contact">
-          <Icon d={PIN} />
-          Find us
-          <small>Pile</small>
-        </Link>
-      </div>
-    </nav>
-  );
-}
-
 // Address check only; the section around it brings its own heading
 export function ZipCheck({ id = "zip-addr" }: { id?: string }) {
   const [addr, setAddr] = useState("");
@@ -184,53 +75,20 @@ export function ZipCheck({ id = "zip-addr" }: { id?: string }) {
   );
 }
 
-// Google Maps loads only after a click, so no Google cookies before the visitor asks (Breakdance: Google Map element or HTML embed)
-export function MapFacade() {
-  const [on, setOn] = useState(false);
+// The week, today marked (contact page)
+export function Hours() {
+  const now = useOpenNow();
   return (
-    <div className="map">
-      {on ? (
-        <iframe src={MAPS_EMBED} title="Map: Lalezar Doner, Brsalje 10, Dubrovnik" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-      ) : (
-        <button className="mf" type="button" onClick={() => setOn(true)}>
-          <Image src="/photos/neon-sign.jpg" alt="" fill sizes="(min-width: 900px) 50vw, 100vw" />
-          <span>
-            Brsalje 10, by the Pile Gate<i>Show map</i>
-          </span>
-        </button>
-      )}
-    </div>
-  );
-}
-
-// Highlights the category you are looking at (Breakdance: anchor links + a few lines of JS)
-export function MenuChips({ cats }: { cats: Pick<Category, "id" | "name">[] }) {
-  const [cur, setCur] = useState(cats[0]?.id);
-  useEffect(() => {
-    const els = cats.map((c) => document.getElementById(`c-${c.id}`)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (es) => {
-        const vis = es.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (vis) setCur(vis.target.id.slice(2));
-      },
-      { rootMargin: "-140px 0px -55% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [cats]);
-  useEffect(() => {
-    const chip = document.querySelector<HTMLElement>(`.chips a[href="#c-${cur}"]`);
-    const bar = chip?.parentElement;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (chip && bar) bar.scrollTo({ left: chip.offsetLeft - 20, behavior: still ? "auto" : "smooth" });
-  }, [cur]);
-  return (
-    <nav className="chips" aria-label="Menu categories">
-      {cats.map((c) => (
-        <a key={c.id} href={`#c-${c.id}`} aria-current={cur === c.id ? "true" : undefined}>
-          {c.name}
-        </a>
-      ))}
-    </nav>
+    <table className="hours">
+      <caption className="sr">Opening hours</caption>
+      <tbody>
+        {HOURS.map(([d, h]) => (
+          <tr key={d} className={now?.today === d ? "today" : undefined}>
+            <td>{d}</td>
+            <td>{h}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
