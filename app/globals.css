@@ -1,4 +1,4 @@
-/* Lalezar — shared base and the cart sheets; mobile first; @media (min-width: 900px) only adds.
+/* Lalezar — shared base; mobile first; @media (min-width: 900px) only adds.
    Palette A "Krem i bordo" (Petar 2026-12-01): cream ground, bordeaux headings and logo, gold buttons.
    Every block maps to native Breakdance elements: section, grid, image, text, button, plain CSS. */
 :root {
@@ -22,7 +22,6 @@
   :root { scroll-behavior: auto; }
 }
 *, *::before, *::after { box-sizing: border-box; }
-html.locked { overflow: hidden; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--f-text), system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
@@ -43,14 +42,7 @@ p { margin: 0.5em 0; text-wrap: pretty; }
 .btn.gold { background: var(--g); border-color: var(--g); color: var(--gi); }
 .btn.gold:hover { background: var(--g2); border-color: var(--g2); }
 
-.btn.full { width: 100%; }
-
-
-
 .more { margin-top: 22px; }
-
-
-
 
 /* address check */
 .zip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
@@ -73,106 +65,13 @@ p { margin: 0.5em 0; text-wrap: pretty; }
 .nf { padding-top: calc(var(--hd) + 40px); padding-bottom: 72px; }
 .nf h1 { font-size: 40px; }
 
-/* overlays */
-.ovx { position: fixed; inset: 0; z-index: 40; background: rgba(30, 10, 5, 0.55); display: flex; align-items: flex-end; justify-content: center; }
-.ovx .sh { position: relative; width: 100%; max-height: 92dvh; overflow-y: auto; background: var(--bg); border-radius: 24px 24px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); animation: up 0.22s ease-out; outline: none; }
-@keyframes up { from { transform: translateY(30px); opacity: 0.6; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ovx .sh { animation: none; } }
-.grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 8px auto 4px; }
-.x { position: absolute; right: 12px; top: 12px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: var(--ink); font: 700 18px var(--f-text); cursor: pointer; box-shadow: 0 2px 10px rgba(60, 30, 10, 0.15); }
-.sh-img { position: relative; height: 250px; margin: 0 16px; border-radius: 20px; background: radial-gradient(circle at 50% 60%, var(--g2) 0, var(--bg) 72%); }
-.sh-img img { object-fit: contain; padding: 10px; }
-.bd { padding: 16px 20px; display: grid; gap: 14px; }
-.bd h3 { font-size: 28px; padding-right: 44px; }
-.d { color: var(--mut); font-size: 15px; margin: 0; }
-.p { font: 800 24px var(--f-text); color: var(--b); font-variant-numeric: tabular-nums; }
-.bd label, legend { font-weight: 800; font-size: 14px; display: grid; gap: 6px; }
-legend { margin-bottom: 8px; }
-.bd input:not([type="radio"]), .bd textarea { width: 100%; min-height: 48px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); font: 16px var(--f-text); padding: 10px 14px; }
-.picks { display: flex; flex-wrap: wrap; gap: 6px; }
-.picks label { display: block; font-weight: 700; }
-.picks input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.picks span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); background: #fff; font-size: 14px; cursor: pointer; }
-.picks input:checked + span { background: var(--b); border-color: var(--b); color: var(--on-b); }
-.picks input:focus-visible + span { outline: 2px solid var(--b); outline-offset: 2px; }
-.buy { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
-.qty { display: flex; align-items: center; gap: 12px; }
-.qty button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: #fff; font: 800 20px var(--f-text); cursor: pointer; }
-.qty b { min-width: 22px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
-.line { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.line .li { position: relative; width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle, var(--g2), #fff 75%); }
-.line .li img { object-fit: contain; padding: 4px; }
-.line small { display: block; color: var(--mut); font-size: 13px; }
-.line .qty { gap: 8px; }
-.tot { display: flex; justify-content: space-between; font-weight: 800; font-size: 17px; padding-top: 6px; font-variant-numeric: tabular-nums; }
-.tot.m { font-weight: 600; font-size: 14px; color: var(--mut); }
-.tog { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
-.tog button { min-height: 48px; border-radius: 12px; border: 2px solid var(--line); background: #fff; font: 800 15px var(--f-text); cursor: pointer; }
-.tog button[aria-pressed="true"] { background: var(--b); color: var(--on-b); border-color: var(--b); }
-.payline { display: flex; justify-content: space-between; gap: 10px; background: var(--bg2); border-radius: 12px; padding: 12px 14px; font-weight: 700; font-size: 15px; }
-.err { color: #a3221b; font-weight: 700; font-size: 14px; min-height: 1.2em; margin: 0; }
-.demo { font-size: 13px; color: var(--mut); border: 1px dashed var(--line); border-radius: 10px; padding: 8px 10px; margin: 0; }
-.done { text-align: center; padding: 40px 24px; display: grid; gap: 10px; justify-items: center; }
-.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 45; pointer-events: none; }
-.toast span { display: block; background: var(--b); color: var(--on-b); font: 800 14px var(--f-text); padding: 10px 18px; border-radius: 999px; white-space: nowrap; box-shadow: 0 8px 20px rgba(60, 10, 15, 0.3); }
-
 /* ===== desktop: only additions ===== */
 @media (min-width: 900px) {
   :root { --hd: 80px; }
   h2 { font-size: 46px; }
   .in { padding-inline: 64px; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   .mcat { padding-top: 48px; }
   .mcat h2 { font-size: 40px; }
 
-
-
-
-
-  .ovx { align-items: center; }
-  .ovx .sh { width: 540px; border-radius: 24px; max-height: 88dvh; }
-  .grab { display: none; }
-  .sh-img { margin-top: 16px; height: 300px; }
-  .ovx.side { justify-content: flex-end; align-items: stretch; }
-  .ovx.side .sh { width: 460px; max-height: none; border-radius: 0; }
-  .toast { bottom: 30px; }
 }

@@ -4,22 +4,9 @@
 export type Item = { id: string; name: string; desc?: string; price: number | null; img?: string; drink?: boolean; base?: number };
 export type Category = { id: string; name: string; items: Item[] };
 
-export const DRINKS = [
-  "Coca-Cola",
-  "Coca-Cola Zero",
-  "Fanta",
-  "Sprite",
-  "Cappy Orange",
-  "Cappy Apple",
-  "Peach Iced Tea",
-  "Bitter Lemon",
-  "Natural Water",
-  "Sparkling Water",
-];
-
 // The client's own menu, copied exactly from their Instagram highlight „Novi meni“ (9 slides, read 2026-12-02;
 // slides kept in ~/Projects/lalezar-doner-web/design/instagram-2026-12-02/novi-meni). base = the grey 10.09.2026 price.
-// Order and names as on their slides; ids of the first home-page dishes (ig-*) are kept so saved baskets survive.
+// Order and names as on their slides.
 const WRAP_DESC = "red cabbage pickles, cucumber pickles, tomato, green salad, red onion, spicy mayo and garlic mayo sauce";
 const BOWL_DESC = "Steamed rice, red cabbage, tomato, cucumber pickles, red bell pepper, ";
 const CAESAR = "Iceberg lettuce, Caesar sauce, parmesan cheese, cherry tomatoes, boiled egg, ";
@@ -197,8 +184,6 @@ export const CAT = Object.fromEntries(MENU.map((c) => [c.id, c])) as Record<stri
 
 export const BASE_DATE = "10.09.2026.";
 
-export const ITEMS: Record<string, Item> = Object.fromEntries(MENU.flatMap((c) => c.items.map((i) => [i.id, i])));
-
 export const eur = (n: number) => n.toFixed(2).replace(".", ",") + " €";
 
 export const HOURS: [string, string][] = [
@@ -210,6 +195,10 @@ export const HOURS: [string, string][] = [
   ["Saturday", "08–23"],
   ["Sunday", "08–22"],
 ];
+
+// Online ordering will be the client's DISH Order page (Petar, 2026-12-02): the site only shows the menu.
+// Put the DISH link here once the client has it, and the "Order now" buttons appear and point to it.
+export const ORDER_URL: string | null = null;
 
 export const PHONE = "091 613 3468";
 export const PHONE_HREF = "tel:+385916133468";

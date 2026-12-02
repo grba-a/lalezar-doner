@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Manrope } from "next/font/google";
 import localFont from "next/font/local";
-import { CartProvider } from "@/components/Cart";
 import "./globals.css";
 
 // latin-ext so č, ć, š render in the brand faces
@@ -27,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${manrope.variable} ${anton.variable} ${noot.variable}`}>
       <body>
         {/* header and footer live in the (site) group and in not-found */}
-        <CartProvider>{children}</CartProvider>
+        {children}
       </body>
     </html>
   );

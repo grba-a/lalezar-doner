@@ -15,7 +15,7 @@ export default function MenuPage() {
     <>
       <section className="mtop">
         <h1>Menu</h1>
-        <p>Tap a dish to add it to your order. Delivery in 20000 Dubrovnik or pick up at Brsalje 10.</p>
+        <p>Delivery in 20000 Dubrovnik or pick up at Brsalje 10.</p>
       </section>
 
       <nav className="mchips" aria-label="Menu categories">

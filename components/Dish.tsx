@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { ItemButton } from "@/components/Cart";
 import { BADGE } from "@/components/Sections";
 import { BASE_DATE, cut, eur, nb, type Item } from "@/lib/data";
 
@@ -18,7 +17,7 @@ function discLines(name: string) {
 }
 
 // One dish: photo (or its name) on the orange scalloped disc, name, price, the 10.09.2026 price
-// Breakdance: a Loop item with an SVG shape, image or heading, two texts and a button
+// Breakdance: a Loop item with an SVG shape, image or heading and two texts
 export function Dish({ item, desc }: { item: Item; desc?: boolean }) {
   const grams = item.name.match(/ \((\d+ g)\)$/);
   const name = item.name.replace(/ \(\d+ g\)$/, "");
@@ -27,7 +26,7 @@ export function Dish({ item, desc }: { item: Item; desc?: boolean }) {
   // Noot is about 0.62 em a letter: the longest line fills ~70% of the disc, all lines ~66% of its height
   const fs = `min(${(112 / longest).toFixed(1)}cqi, ${(64 / Math.max(lines.length, 1)).toFixed(1)}cqi, 20cqi)`;
   return (
-    <ItemButton id={item.id} className="dish">
+    <div className="dish">
       <span className="disc" aria-hidden="true">
         <svg viewBox="0 0 100 100">
           <path d={BADGE} />
@@ -48,15 +47,12 @@ export function Dish({ item, desc }: { item: Item; desc?: boolean }) {
       {desc && item.desc && <span className="ds">{item.desc}</span>}
       <span className="pr">
         <span className="pc">{eur(item.price!)}</span>
-        <span className="add" aria-hidden="true">
-          +
-        </span>
       </span>
       {item.base !== undefined && (
         <small>
           Price on {BASE_DATE}: <span className="nw1">{eur(item.base)}</span>
         </small>
       )}
-    </ItemButton>
+    </div>
   );
 }

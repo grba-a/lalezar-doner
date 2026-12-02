@@ -1,10 +1,11 @@
 # Lalezar Doner — concept site
 
 Concept site for Lalezar Doner (Brsalje 10, Dubrovnik), built by Digital Lab to show the client.
-Direction: Izlog — neon sign, colour blocks, menu as tiles.
+Direction: their Instagram brand — orange, Noot, stickers, every dish on an orange disc.
 
-Pages: home, menu with a demo cart and checkout (nothing is sent), contact.
-Prices are only those on the current delivery menu; other items show "Price soon".
+Pages: home, menu (16 categories, 65 dishes, each with the 10.09.2026 price), contact.
+No cart: online orders will go through the client's DISH Order page. Set `ORDER_URL` in
+`lib/data.ts` once the link exists and the "Order now" buttons appear.
 The site is `noindex` until the client approves.
 
 ```bash

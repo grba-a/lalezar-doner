@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { OpenNow } from "./Chrome";
-import { MAPS, PHONE, PHONE_HREF } from "@/lib/data";
-import { useCart } from "./Cart";
+import { MAPS, ORDER_URL, PHONE, PHONE_HREF } from "@/lib/data";
 
 // The site: Lalezar's Instagram brand (orange, Noot, stickers, black menu board), approved by Petar 2026-12-01;
 // replaced the first design at the root on 2026-12-02
@@ -64,7 +63,6 @@ const LINKS: [string, string][] = [
 ];
 
 export function NewHeader() {
-  const { count, openCart } = useCart();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const burger = useRef<HTMLButtonElement>(null);
@@ -102,7 +100,7 @@ export function NewHeader() {
         LALEZAR
       </Link>
 
-      {/* desktop: three links in the middle and the Order / Cart pill */}
+      {/* desktop: three links in the middle (and the Order pill once the DISH link exists) */}
       <nav className="dnav" aria-label="Main">
         {LINKS.map(([href, label]) => (
           <Link key={href} href={href} aria-current={href === path ? "page" : undefined}>
@@ -110,32 +108,13 @@ export function NewHeader() {
           </Link>
         ))}
       </nav>
-      {count > 0 ? (
-        <button type="button" className="ord" onClick={openCart}>
-          Cart · {count}
-        </button>
-      ) : (
-        <Link className="ord" href="/menu">
+      {ORDER_URL && (
+        <Link className="ord" href={ORDER_URL}>
           Order
         </Link>
       )}
 
-      {/* phone: basket icon with the count, then the burger */}
-      <button
-        type="button"
-        className="bag"
-        onClick={() => {
-          setOpen(false);
-          openCart();
-        }}
-        aria-label={count ? `Your order, ${count} ${count === 1 ? "item" : "items"}` : "Your order, empty"}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4.5 8.5h15l-1.3 10.6a2 2 0 0 1-2 1.9H7.8a2 2 0 0 1-2-1.9z" />
-          <path d="M8.5 8.5V7a3.5 3.5 0 0 1 7 0v1.5" />
-        </svg>
-        {count > 0 && <span className="cnt">{count}</span>}
-      </button>
+      {/* phone: the burger */}
       <button ref={burger} type="button" className="burger" aria-expanded={open} aria-controls="mnav" aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
         <span />
         <span />
@@ -150,9 +129,11 @@ export function NewHeader() {
             </Link>
           ))}
         </nav>
-        <Link className="b f" href="/menu" onClick={() => setOpen(false)}>
-          Order now
-        </Link>
+        {ORDER_URL && (
+          <Link className="b f" href={ORDER_URL} onClick={() => setOpen(false)}>
+            Order now
+          </Link>
+        )}
         <div className="mi">
           <p>Brsalje 10, by the Pile Gate</p>
           <OpenNow />
@@ -175,8 +156,8 @@ export function NewFooter() {
     <footer className="nft">
       <div className="cta">
         <p>Hungry?</p>
-        <Link className="b o" href="/menu">
-          Order now
+        <Link className="b o" href={ORDER_URL ?? "/menu"}>
+          {ORDER_URL ? "Order now" : "See the menu"}
         </Link>
       </div>
       <div className="cols">

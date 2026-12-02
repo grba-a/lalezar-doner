@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ORDER_URL } from "../lib/data";
 
 test("old addresses land on the new site; /razanj is gone", async ({ page }) => {
   await page.goto("/new");
@@ -49,7 +50,7 @@ test("home: LALEZAR over a beef bowl, rice bowls on discs, link to the full menu
     await img.scrollIntoViewIfNeeded();
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
   }
-  await expect(page.getByRole("button", { name: /Chicken bowl/ })).toContainText("Price on 10.09.2026.: 14,50 €");
+  await expect(page.locator(".dish").filter({ has: page.locator("> b", { hasText: /^Chicken bowl/ }) })).toContainText("Price on 10.09.2026.: 14,50 €");
   await page.getByRole("link", { name: "See the full menu" }).click();
   await expect(page).toHaveURL(/\/menu$/);
 });
@@ -75,50 +76,40 @@ test("menu: every dish of their 16 categories with its price and the 10.09.2026 
     }),
   );
   expect(spill).toEqual([]);
-  await expect(page.getByRole("button", { name: /Chicken strips/ })).toContainText("7,50 €");
-  await expect(page.getByRole("button", { name: /Chicken strips/ })).toContainText("Price on 10.09.2026.: 5,50 €");
-  await expect(page.getByRole("button", { name: /Lale party box/ })).toContainText("132,00 €");
+  await expect(page.locator(".dish").filter({ has: page.locator("> b", { hasText: /^Chicken strips/ }) })).toContainText("7,50 €");
+  await expect(page.locator(".dish").filter({ has: page.locator("> b", { hasText: /^Chicken strips/ }) })).toContainText("Price on 10.09.2026.: 5,50 €");
+  await expect(page.locator(".dish").filter({ has: page.locator("> b", { hasText: /^Lale party box/ }) })).toContainText("132,00 €");
   await page.locator(".mchips a", { hasText: "Desserts" }).click();
   await expect(page).toHaveURL(/#desserts$/);
   await expect(page.locator("#desserts h2")).toBeInViewport();
 });
 
-test("order flow from the menu page to confirmation", async ({ page }) => {
+test("no ordering on the site until the DISH link exists: no basket, no add buttons, no order dialogs", async ({ page }) => {
+  test.skip(!!ORDER_URL, "the DISH link is set: see the next test");
+  for (const path of ["/", "/menu", "/contact"]) {
+    await page.goto(path);
+    await expect(page.locator(".nh .bag, .nh .ord, .dish .add, .ovx")).toHaveCount(0);
+    await expect(page.locator("button.dish, button.size")).toHaveCount(0);
+    await expect(page.getByText(/add it to your order|Order now|Cart ·/)).toHaveCount(0);
+  }
+  // a dish is plain content now: clicking it opens nothing
   await page.goto("/menu");
-  await page.getByRole("button", { name: /Classic smash burger/ }).click();
-  const sheet = page.getByRole("dialog", { name: "Classic smash burger" });
-  await expect(sheet).toBeVisible();
-  await sheet.getByRole("button", { name: "One more" }).click();
-  await sheet.getByRole("button", { name: /Add to order · 31,00 €/ }).click();
-  await expect(sheet).toBeHidden();
-  await page.getByRole("button", { name: /Chicken bucket 3 pcs/ }).click();
-  await page.getByRole("dialog", { name: "Chicken bucket 3 pcs" }).getByRole("button", { name: /Add to order · 26,00 €/ }).click();
-  await page.locator(".nh .ord:visible, .nh .bag:visible").click();
-  const cart = page.getByRole("dialog", { name: "Your order" });
-  await expect(cart).toContainText("57,00 €");
-  await cart.getByRole("button", { name: "Checkout" }).click();
-  const co = page.getByRole("dialog", { name: "Checkout" });
-  await expect(co).toContainText("Cash on delivery");
-  await co.getByLabel("Address").fill("Split 21000");
-  await co.getByLabel("Name").fill("Ana");
-  await co.getByLabel("Phone").fill("091 111 2222");
-  await co.getByRole("button", { name: "Place order" }).click();
-  await expect(co).toContainText("We deliver only within Dubrovnik 20000.");
-  await co.getByLabel("Address").fill("Ulica od Tabakarije 4, 20000 Dubrovnik");
-  await co.getByRole("button", { name: "Place order" }).click();
-  await expect(page.getByRole("dialog", { name: "Order placed" })).toBeVisible();
+  await page.locator(".mcat .dish").first().click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // the calls to action lead to the menu
+  await page.goto("/");
+  await expect(page.locator(".nhero .bs a").first()).toHaveAttribute("href", "/menu");
+  await expect(page.locator(".nft .cta a")).toHaveAttribute("href", "/menu");
 });
 
-test("a saved basket keeps current dishes and drops ones no longer on the menu", async ({ page }) => {
-  await page.goto("/brand/lalezar-emblem-bordo.svg");
-  await page.evaluate(() => {
-    localStorage.removeItem("lalezar-cart-izlog");
-    localStorage.setItem("lalezar-cart", JSON.stringify([{ id: "ig-bb", q: 2, drink: "" }, { id: "dc1", q: 1, drink: "Fanta" }]));
-  });
+test("once the DISH link is set, every Order button points to it", async ({ page, isMobile }) => {
+  test.skip(!ORDER_URL, "no DISH link yet");
   await page.goto("/");
-  await expect(page.locator(".nh .ord:visible, .nh .bag:visible")).toContainText("2");
-  await page.locator(".nh .ord:visible, .nh .bag:visible").click();
-  await expect(page.getByRole("dialog", { name: "Your order" })).toContainText("42,00 €");
+  await expect(page.locator(".nhero .bs a").first()).toHaveAttribute("href", ORDER_URL!);
+  await expect(page.locator(".nft .cta a")).toHaveAttribute("href", ORDER_URL!);
+  if (isMobile) await page.locator(".nh .burger").click();
+  await expect(page.locator(".nh .ord:visible, #mnav .b.f:visible")).toHaveAttribute("href", ORDER_URL!);
+  await expect(page.locator(".dish .add, .ovx")).toHaveCount(0);
 });
 
 test("contact: address, the week with today marked, phone, e-mail, directions and the address check", async ({ page }) => {
@@ -191,14 +182,9 @@ test("menu: a category chip lands its heading just under the sticky chips, in ei
   }
 });
 
-test("phone header: basket icon with the count, burger menu that traps the page and closes", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "desktop keeps the bar links and the Order pill");
-  await page.goto("/brand/lalezar-emblem-bordo.svg");
-  await page.evaluate(() => localStorage.setItem("lalezar-cart", JSON.stringify([{ id: "ig-bb", q: 3, drink: "" }])));
+test("phone header: logo and a burger menu that traps the page and closes", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "desktop keeps the bar links");
   await page.goto("/contact");
-  const bag = page.getByRole("button", { name: "Your order, 3 items" });
-  await expect(bag).toBeVisible();
-  await expect(page.locator(".nh .ord")).toBeHidden();
   const burger = page.getByRole("button", { name: "Open menu" });
   await burger.click();
   await expect(page.getByRole("button", { name: "Close menu" })).toHaveAttribute("aria-expanded", "true");
@@ -212,6 +198,4 @@ test("phone header: basket icon with the count, burger menu that traps the page 
   await expect(page).toHaveURL(/\/menu$/);
   await expect(page.locator("#mnav")).toBeHidden();
   await expect(page.locator("#main")).toHaveJSProperty("inert", false);
-  await bag.click();
-  await expect(page.getByRole("dialog", { name: "Your order" })).toContainText("63,00 €");
 });

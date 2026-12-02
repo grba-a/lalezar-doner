@@ -2,7 +2,7 @@
    Mobile first; @media (min-width: 900px) only adds. Every rule is scoped to .nw.
    Breakdance: sections, SVG backgrounds, Noot uploaded as a custom font, CSS stripes. */
 
-/* the cart sheets render outside .nw, so retint the shared tokens */
+/* retint the shared tokens (the address check uses them) */
 :root:has(.nw) {
   --bg: #fffcf3;
   --bg2: #ffecdd;
@@ -43,13 +43,10 @@
 
 /* header */
 .nh { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--hd); padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); background: var(--or); }
-/* phones: logo, basket icon with the count, burger; the links open as an orange panel under the bar */
+/* phones: logo and burger; the links open as an orange panel under the bar */
 .nh { gap: 4px; }
 .nh .dnav, .nh .ord { display: none; }
-.nh .bag { position: relative; margin-left: auto; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--cr); cursor: pointer; }
-.nh .bag svg { width: 27px; height: 27px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.nh .bag .cnt { position: absolute; top: 2px; right: 0; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--bk); color: var(--cr); font: 800 11px/19px var(--f-text); font-variant-numeric: tabular-nums; }
-.nh .burger { display: grid; place-content: center; gap: 5px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--bk); cursor: pointer; }
+.nh .burger { margin-left: auto; display: grid; place-content: center; gap: 5px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--bk); cursor: pointer; }
 .nh .burger span { display: block; width: 20px; height: 2.5px; border-radius: 2px; background: var(--cr); transition: transform 0.2s, opacity 0.2s; }
 .nh.open .burger span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
 .nh.open .burger span:nth-child(2) { opacity: 0; }
@@ -108,11 +105,11 @@
 .nw .board h3 { font: 800 21px var(--f-text); text-transform: uppercase; margin: 0 0 14px; }
 .nw .board .cat + .cat { margin-top: 34px; }
 .nw .board .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
-.nw .dish { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.nw .dish { display: flex; flex-direction: column; gap: 6px; }
 .nw .disc { position: relative; display: grid; place-items: center; aspect-ratio: 1; }
 .nw .disc svg { position: absolute; inset: 3%; width: 94%; height: 94%; }
 .nw .disc path { fill: var(--or); }
-.nw .disc img { position: relative; width: 84%; height: auto; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.5)); transition: transform 0.2s; }
+.nw .disc img { position: relative; width: 84%; height: auto; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.5)); }
 .nw .disc { container-type: inline-size; }
 /* font size comes from components/Dish.tsx, in disc widths, so the longest line always fits */
 .nw .disc .nm { position: relative; text-align: center; white-space: nowrap; font: 400 16cqi/1 var(--f-noot), sans-serif; color: var(--cr); }
@@ -122,14 +119,8 @@
 /* price and the 10.09.2026 line sit at the bottom, level across a row whatever the description length */
 .nw .dish .pr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
 .nw .dish .pc { font: 800 17px var(--f-text); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.nw .dish .add { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--or); color: var(--cr); display: grid; place-items: center; font: 800 19px/1 var(--f-text); transition: transform 0.15s; }
 .nw .dish small { color: #a1968b; font-size: 13px; line-height: 1.3; }
 .nw .nw1 { white-space: nowrap; }
-
-@media (hover: hover) {
-  .nw .dish:hover .add { transform: scale(1.12); }
-  .nw .dish:hover .disc img { transform: scale(1.04); }
-}
 
 /* bucket */
 .nw .bucket { padding: 24px 10px; }
@@ -138,8 +129,7 @@
 .nw .bucket .word .w { font-size: min(35cqi, 270px); }
 .nw .bucket .txt { max-width: 36ch; margin: 16px auto 18px; font-size: 17px; }
 .nw .sizes { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.nw .size { min-width: 74px; min-height: 56px; border: 0; border-radius: 14px; padding: 8px 12px; background: var(--cr); color: var(--or); font: 800 14px/1.2 var(--f-text); font-variant-numeric: tabular-nums; cursor: pointer; transition: transform 0.15s; }
-.nw .size:hover { transform: translateY(-2px); }
+.nw .size { min-width: 74px; min-height: 56px; margin: 0; border-radius: 14px; padding: 8px 12px; background: var(--cr); color: var(--or); font: 800 14px/1.2 var(--f-text); font-variant-numeric: tabular-nums; }
 .nw .size i { display: block; font: 400 19px/1 var(--f-noot), sans-serif; font-style: normal; }
 .nw .bucket .base { font-size: 13px; margin: 12px 0 0; }
 
@@ -189,13 +179,13 @@
 .nft .copy { margin: 26px 0 0; font-size: 13px; color: #8f8478; }
 
 @media (prefers-reduced-motion: reduce) {
-  .nw .b, .nw .dish .add, .nw .disc img, .nw .size { transition: none; }
+  .nw .b { transition: none; }
 }
 
 @media (min-width: 900px) {
   .nh { gap: 10px; padding-inline: 32px; }
   .nh .pill { font-size: 22px; padding: 10px 18px 8px; }
-  .nh .bag, .nh .burger, .nh .mnav { display: none; }
+  .nh .burger, .nh .mnav { display: none; }
   .nh .ord { display: inline-flex; }
   .nh .dnav { display: flex; gap: 6px; position: absolute; left: 50%; transform: translateX(-50%); }
   .nh .dnav a { padding: 10px 16px; border-radius: 999px; color: var(--cr); font: 800 13px var(--f-text); letter-spacing: 0.12em; text-transform: uppercase; transition: background-color 0.15s; }
