@@ -109,8 +109,11 @@
 .nw .disc { position: relative; display: grid; place-items: center; aspect-ratio: 1; }
 .nw .disc svg { position: absolute; inset: 3%; width: 94%; height: 94%; }
 .nw .disc path { fill: var(--or); }
-.nw .disc img { position: relative; width: 84%; height: auto; filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.5)); }
 .nw .disc { container-type: inline-size; }
+/* the photo fills the scalloped disc (mask = the same BADGE shape), an orange rim on top; same box as the plain disc */
+.nw .disc img.ph { position: absolute; inset: 3%; width: 94%; height: 94%; object-fit: cover; filter: none; -webkit-mask: url(/scallop.svg) center / 100% 100% no-repeat; mask: url(/scallop.svg) center / 100% 100% no-repeat; }
+.nw .disc svg.rim { overflow: visible; }
+.nw .disc svg.rim path { fill: none; stroke: var(--or); stroke-width: 3.2; stroke-linejoin: round; }
 /* font size comes from components/Dish.tsx, in disc widths, so the longest line always fits */
 .nw .disc .nm { position: relative; text-align: center; white-space: nowrap; font: 400 16cqi/1 var(--f-noot), sans-serif; color: var(--cr); }
 .nw .dish .ds { color: #cfc6bd; font-size: 13px; line-height: 1.4; }

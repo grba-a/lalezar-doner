@@ -1,7 +1,7 @@
 // Real facts only. Menu and prices: the client's own Instagram menu (2026-11-23).
 
 // base = the price on 10.09.2026 (bazna cijena), shown next to prices from the client's own menu
-export type Item = { id: string; name: string; desc?: string; price: number | null; img?: string; drink?: boolean; base?: number };
+export type Item = { id: string; name: string; desc?: string; price: number | null; img?: string; ph?: boolean; drink?: boolean; base?: number };
 export type Category = { id: string; name: string; items: Item[] };
 
 // The client's own menu, copied exactly from their Instagram highlight „Novi meni“ (9 slides, read 2026-12-02;
@@ -178,6 +178,11 @@ const SLIDES: Category[] = [
     ],
   },
 ];
+// The client's own studio photos (Lalezar, 2026-12-07; originals in ~/Desktop/lalezar-slike-1), not cut out:
+// squared around the dish in /public/menu/<id>.webp and shown round inside the orange scalloped disc.
+// Dishes with an `img` show the uncut original of that old cut-out, /public/menu/<img>.webp (Petar 2026-12-08: all photos whole)
+const PHOTOS = new Set(["sd-bp", "ex-beef", "ex-buns", "sa-cb", "sa-cc", "sd-chp", "bu-ch", "sd-cp", "ig-cdp", "ex-chick", "fc-le", "sd-cs", "fc-th", "fc-wi", "bu-cs", "cm-s1", "cm-s2", "cm-s3", "ex-dyn", "fr-spicy", "ex-garlic", "ex-gravy", "sa-gr", "ca-1", "sa-mg", "de-pc", "pz-ton", "pz-bre", "pz-dal", "pz-fun", "pz-4f", "pz-ruc", "ex-sbread", "sa-sl", "ex-spicy", "ex-rice", "de-vc"]);
+for (const c of SLIDES) for (const i of c.items) if (PHOTOS.has(i.id)) i.ph = true;
 const ORDER = ["ig-bowls", "ig-doner", "ig-plates", "burgers", "ig-bucket", "fried", "pizzas", "falafel", "combos", "party", "appetizer", "salads", "fries", "sides", "extras", "desserts"];
 export const MENU: Category[] = ORDER.map((id) => SLIDES.find((c) => c.id === id)!);
 export const CAT = Object.fromEntries(MENU.map((c) => [c.id, c])) as Record<string, Category>;
@@ -207,6 +212,7 @@ export const MAPS = "https://www.google.com/maps/search/?api=1&query=Lalezar+Don
 
 // every dish photo has a background-free cut-out in /public/cutouts
 export const cut = (img: string) => `/cutouts/${img}.webp`;
+export const photo = (id: string) => `/menu/${id}.webp`;
 
 // Delivery only within Dubrovnik 20000: the address needs a street with a number and the postcode 20000, and no other postcode.
 export const deliversTo = (addr: string) => {

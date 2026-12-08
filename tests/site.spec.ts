@@ -66,7 +66,18 @@ test("menu: every dish of their 16 categories with its price and the 10.09.2026 
     await expect(r.locator("small")).toHaveText(/^Price on 10\.09\.2026\.: \d+,\d\d €$/);
   }
   // a photo where we have one, otherwise the name on the orange disc, and that name never leaves the disc
-  await expect(page.locator(".mcat .disc img")).toHaveCount(21);
+  await expect(page.locator(".mcat .disc img")).toHaveCount(58);
+  // every dish photo fills the scalloped disc whole (not cut out) under an orange rim, and every one loads
+  const ph = page.locator(".mcat .disc img.ph");
+  await expect(ph).toHaveCount(58);
+  for (const i of await ph.all()) {
+    await i.scrollIntoViewIfNeeded();
+    await expect.poll(() => i.evaluate((n: HTMLImageElement) => n.complete && n.naturalWidth > 0)).toBe(true);
+    // masked to the scalloped shape, with the orange rim drawn right after it
+    const m = await i.evaluate((n) => getComputedStyle(n).webkitMaskImage || getComputedStyle(n).maskImage);
+    expect(m).toContain("scallop.svg");
+    await expect(i.locator("xpath=following-sibling::*[1]")).toHaveClass(/rim/);
+  }
   const spill = await page.evaluate(() =>
     [...document.querySelectorAll(".mcat .disc .nm")].flatMap((n) => {
       const d = n.parentElement!.getBoundingClientRect();

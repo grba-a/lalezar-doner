@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { BADGE } from "@/components/Sections";
-import { BASE_DATE, cut, eur, nb, type Item } from "@/lib/data";
+import { BASE_DATE, eur, nb, photo, type Item } from "@/lib/data";
 
 // Words for the orange disc when there is no photo: the dish without its weight or sides,
 // short words kept on the line before so "Sandwich or" / "falafel wrap" read as pairs
@@ -16,27 +16,37 @@ function discLines(name: string) {
   return lines;
 }
 
-// One dish: photo (or its name) on the orange scalloped disc, name, price, the 10.09.2026 price
+// One dish: cut-out photo, the client's photo inside the disc, or its name, on the orange scalloped disc, name, price, the 10.09.2026 price
 // Breakdance: a Loop item with an SVG shape, image or heading and two texts
 export function Dish({ item, desc }: { item: Item; desc?: boolean }) {
   const grams = item.name.match(/ \((\d+ g)\)$/);
   const name = item.name.replace(/ \(\d+ g\)$/, "");
-  const lines = item.img ? [] : discLines(name);
+  // every photo now fills the scalloped disc, whole (not cut out): the client's new photo (by dish id) or the original behind an old cut-out
+  const src = item.ph ? photo(item.id) : item.img ? photo(item.img) : null;
+  const lines = src ? [] : discLines(name);
   const longest = Math.max(...lines.map((l) => l.length), 1);
   // Noot is about 0.62 em a letter: the longest line fills ~70% of the disc, all lines ~66% of its height
   const fs = `min(${(112 / longest).toFixed(1)}cqi, ${(64 / Math.max(lines.length, 1)).toFixed(1)}cqi, 20cqi)`;
   return (
     <div className="dish">
       <span className="disc" aria-hidden="true">
-        <svg viewBox="0 0 100 100">
-          <path d={BADGE} />
-        </svg>
-        {item.img ? (
-          <Image src={cut(item.img)} alt="" width={900} height={900} sizes="(min-width: 1500px) 263px, (min-width: 900px) calc(21vw - 40px), calc(42vw - 21px)" />
+        {src ? (
+          <>
+            {/* the photo fills the scalloped shape (mask /scallop.svg = BADGE), an orange rim is drawn on top */}
+            <Image className="ph" src={src} alt="" width={900} height={900} sizes="(min-width: 1500px) 300px, (min-width: 900px) calc(24vw - 46px), calc(47vw - 24px)" />
+            <svg className="rim" viewBox="2 2 96 96">
+              <path d={BADGE} />
+            </svg>
+          </>
         ) : (
-          <span className="nm" style={{ fontSize: fs }}>
-            {lines.map((l, k) => (k ? [<br key={k} />, l] : l))}
-          </span>
+          <>
+            <svg viewBox="0 0 100 100">
+              <path d={BADGE} />
+            </svg>
+            <span className="nm" style={{ fontSize: fs }}>
+              {lines.map((l, k) => (k ? [<br key={k} />, l] : l))}
+            </span>
+          </>
         )}
       </span>
       {/* grams stay lower case, as on their menu slides */}
